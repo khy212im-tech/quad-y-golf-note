@@ -32,4 +32,4 @@ buttons.forEach(b=>b.addEventListener("click",()=>{selected=b.dataset.cat;render
 render();
 fetch("/content.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("content.json");return r.json()}).then(data=>{if(Array.isArray(data.items)&&data.items.length){items=data.items;render()}}).catch(()=>{status.textContent+=" · 콘텐츠 동기화 대기 중"});
 })();
-</script></body></html>
+</script><div class="quad-y-info-links" style="max-width:1060px;margin:24px auto;padding:20px 24px;border-top:1px solid #2a3039;text-align:center;color:#aab4c2;font-size:13px;line-height:2"><span style="margin-right:12px">© Quad-Y Golf Note</span><a href="/about.html">사이트 소개</a> · <a href="/privacy.html">개인정보처리방침</a> · <a href="/contact.html">문의</a></div></body></html>
