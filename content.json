@@ -1,3 +1,14 @@
 {
-  "items": []
+  "items": [
+    {
+      "category": "레슨",
+      "format": "쇼츠",
+      "title": "Quad-Y 골프 쇼츠 · 첫 번째 등록 영상",
+      "summary": "Quad-Y 유튜브 채널에서 공유한 쇼츠 영상입니다. 영상의 세부 주제와 설명은 확인 후 업데이트할 예정입니다.",
+      "videoUrl": "https://www.youtube.com/shorts/g-sArRUQyZA",
+      "articleUrl": "",
+      "productUrl": "",
+      "affiliate": false
+    }
+  ]
 }
