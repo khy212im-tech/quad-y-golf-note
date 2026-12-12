@@ -1,0 +1,3335 @@
+<!doctype html>
+<html lang="ko" class="dark scroll-smooth">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="3D로 보면 바로 이해되는 골프 — 증상부터 체크하는 Quad-Y 골프노트 & 클럽별 탄도·비거리 데이터" />
+  <title>QUAD-Y 골프노트 | 증상부터 체크하는 골프 레슨 &amp; 탄도·비거리 데이터</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              bg: '#0b0d10',
+              panel: '#14181e',
+              panel2: '#1b2028',
+              line: '#2a3039',
+              yellow: '#ffce40',
+              green: '#50e696',
+              red: '#ff5454',
+              muted: '#9ca6b3',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0b0d10;
+      color: #f3f5f7;
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* 3D Swing Plane Visualizer Animations */
+    @keyframes orbitSpin {
+      0% { transform: rotateX(68deg) rotateY(-18deg) rotateZ(0deg); }
+      100% { transform: rotateX(68deg) rotateY(-18deg) rotateZ(360deg); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.45; transform: scale(0.98); }
+      50% { opacity: 0.9; transform: scale(1.03); }
+    }
+    @keyframes swingArc {
+      0% { stroke-dashoffset: 440; }
+      50% { stroke-dashoffset: 0; }
+      100% { stroke-dashoffset: -440; }
+    }
+    .swing-plane-3d {
+      perspective: 900px;
+    }
+    .orbit-ring-primary {
+      transform-style: preserve-3d;
+      transform: rotateX(66deg) rotateY(-22deg);
+    }
+    .orbit-dot-spin {
+      transform-style: preserve-3d;
+      animation: orbitSpin 7s linear infinite;
+    }
+    .glow-core {
+      animation: pulseGlow 4s ease-in-out infinite;
+    }
+    .swing-path-anim {
+      stroke-dasharray: 440;
+      animation: swingArc 4.5s ease-in-out infinite;
+    }
+
+    /* Ball Flight Data (#flight-data) Styled Components */
+    .fd-tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fd-card {
+      background-color: #0f1623;
+      border: 1px solid #1e293b;
+      border-radius: 18px;
+      box-shadow: 0 12px 32px -18px rgba(0, 0, 0, 0.78);
+    }
+
+    .fd-unit-toggle {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px;
+      border-radius: 12px;
+      background-color: #0f1623;
+      border: 1px solid #1e293b;
+      flex-shrink: 0;
+    }
+
+    .fd-unit-btn {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    @media (min-width: 640px) {
+      .fd-unit-btn {
+        font-size: 13px;
+      }
+    }
+
+    .fd-unit-btn:hover:not(.is-active) {
+      color: #f1f5f9;
+    }
+
+    .fd-unit-btn.is-active {
+      background-color: #38bdf8;
+      color: #04101a;
+      font-weight: 800;
+      box-shadow: 0 2px 10px rgba(56, 189, 248, 0.32);
+    }
+
+    .fd-pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .fd-pill-btn {
+      appearance: none;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.3;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid #1e293b;
+      background-color: #0b111c;
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    @media (min-width: 640px) {
+      .fd-pill-btn {
+        font-size: 13px;
+        padding: 9px 15px;
+      }
+    }
+
+    .fd-pill-btn:hover:not(.is-active) {
+      border-color: #2c3b52;
+      background-color: #131c2b;
+      color: #ffffff;
+    }
+
+    .fd-pill-btn.fd-level-pill.is-active {
+      background-color: #38bdf8;
+      border-color: #38bdf8;
+      color: #04101a;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.26);
+    }
+
+    .fd-pill-btn.fd-club-pill.is-active {
+      background-color: #ffffff;
+      border-color: #ffffff;
+      color: #04101a;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(255, 255, 255, 0.14);
+    }
+
+    .fd-main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    @media (min-width: 1024px) {
+      .fd-main-grid {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      }
+    }
+
+    .fd-hero-carry-box {
+      background-color: #0b111c;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .fd-mini-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .fd-mini-stat-vertical {
+      background-color: #0b111c;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 11px 12px;
+      min-width: 0;
+    }
+
+    .fd-mini-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .fd-mini-stat-row {
+      background-color: #0b111c;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .fd-level-tip-box {
+      background: linear-gradient(145deg, rgba(14, 41, 66, 0.65), rgba(11, 17, 28, 0.95));
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .fd-trajectory-frame {
+      position: relative;
+      width: 100%;
+      background-color: #0b111c;
+      border: 1px solid rgba(30, 41, 59, 0.9);
+      border-radius: 12px;
+      padding: 8px 10px 6px;
+    }
+
+    .fd-trajectory-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    .fd-flight-tooltip {
+      position: fixed;
+      z-index: 60;
+      pointer-events: none;
+      background-color: rgba(9, 13, 22, 0.96);
+      border: 1px solid rgba(56, 189, 248, 0.65);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.65);
+      max-width: 290px;
+    }
+
+    .fd-flight-tooltip[hidden] {
+      display: none;
+    }
+
+    .fd-metric-select {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #f1f5f9;
+      background-color: #0b111c;
+      border: 1px solid #2c3b52;
+      border-radius: 9px;
+      padding: 7px 12px;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.16s ease;
+    }
+
+    .fd-metric-select:hover,
+    .fd-metric-select:focus {
+      border-color: #38bdf8;
+    }
+
+    .fd-bar-row {
+      display: grid;
+      grid-template-columns: minmax(105px, 145px) minmax(0, 1fr) 82px;
+      align-items: center;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .fd-bar-row {
+        grid-template-columns: 165px minmax(0, 1fr) 96px;
+        gap: 14px;
+      }
+    }
+
+    .fd-bar-track {
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      background-color: #0b111c;
+      border: 1px solid rgba(30, 41, 59, 0.85);
+      overflow: hidden;
+    }
+
+    .fd-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background-color: #334155;
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+    }
+
+    .fd-bar-fill.is-selected {
+      background-color: #38bdf8;
+    }
+
+    .fd-table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      background-color: #0b111c;
+    }
+
+    .fd-club-table {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .fd-club-table thead th {
+      background-color: #090e17;
+      color: #94a3b8;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 13px 14px;
+      border-bottom: 1px solid #1e293b;
+      white-space: nowrap;
+    }
+
+    .fd-club-table thead th.col-num-right {
+      text-align: right;
+    }
+
+    .fd-club-table tbody tr {
+      border-bottom: 1px solid rgba(30, 41, 59, 0.72);
+      cursor: pointer;
+      transition: background-color 0.14s ease;
+    }
+
+    .fd-club-table tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    .fd-club-table tbody tr:hover {
+      background-color: #182336;
+    }
+
+    .fd-club-table tbody tr.is-selected {
+      background-color: rgba(56, 189, 248, 0.13);
+    }
+
+    .fd-club-table tbody tr.is-selected:hover {
+      background-color: rgba(56, 189, 248, 0.19);
+    }
+
+    .fd-club-table tbody td {
+      padding: 13px 14px;
+      font-size: 13px;
+      color: #e2e8f0;
+      white-space: nowrap;
+    }
+
+    .fd-club-table tbody td.cell-club {
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .fd-club-table tbody tr.is-selected td.cell-club {
+      color: #38bdf8;
+      font-weight: 800;
+    }
+
+    .fd-club-table tbody td.cell-carry {
+      text-align: right;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .fd-club-table tbody tr.is-selected td.cell-carry {
+      color: #38bdf8;
+      font-weight: 900;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0b0d10; }
+    ::-webkit-scrollbar-thumb { background: #2a3039; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #49515c; }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#ffce40] selection:text-[#14181e]">
+
+  <!-- Toast Message Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Floating Tooltip for Trajectory Curves (#flight-data) -->
+  <div id="flight-tooltip" class="fd-flight-tooltip fd-tabular" role="tooltip" hidden>
+    <div id="tooltip-title" class="font-extrabold text-[#38bdf8] mb-0.5"></div>
+    <div id="tooltip-body" class="text-slate-200 leading-snug"></div>
+  </div>
+
+  <!-- 1. Sticky Dark Glassmorphism Header -->
+  <header class="sticky top-0 z-40 bg-[#0b0d10]/85 backdrop-blur-xl border-b border-[#2a3039]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-4">
+      <!-- Logo -->
+      <a href="#" class="flex flex-col leading-none group">
+        <span class="font-black tracking-widest text-xl sm:text-2xl text-white">
+          QUAD<span class="text-[#ffce40]">-Y</span>
+        </span>
+        <span class="text-[9px] sm:text-[10px] tracking-[0.28em] text-[#9ca6b3] font-semibold mt-0.5 group-hover:text-white transition-colors">
+          GOLF NOTE
+        </span>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-5 lg:gap-6 text-sm font-medium text-[#c2c9d2]">
+        <a href="#symptoms" class="hover:text-[#ffce40] transition-colors whitespace-nowrap">증상 클리닉</a>
+        <a href="#lessons" class="hover:text-[#ffce40] transition-colors whitespace-nowrap">스윙 레슨</a>
+        <a href="#clubs" class="hover:text-[#ffce40] transition-colors whitespace-nowrap">클럽별 가이드</a>
+        <a href="#flight-data" class="hover:text-[#38bdf8] transition-colors flex items-center gap-1.5 whitespace-nowrap">
+          <span>탄도 &amp; 비거리</span>
+          <span class="text-[10px] font-extrabold bg-[#38bdf8]/15 text-[#38bdf8] px-1.5 py-0.5 rounded">DATA</span>
+        </a>
+        <a href="#tools" class="hover:text-[#ffce40] transition-colors flex items-center gap-1.5 whitespace-nowrap">
+          연습 도구
+          <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#50e696]"></span>
+        </a>
+        <a href="#courses" class="hover:text-[#ffce40] transition-colors flex items-center gap-1.5 whitespace-nowrap">
+          구장 리뷰
+          <span class="text-[10px] font-extrabold bg-[#ffce40]/15 text-[#ffce40] px-1.5 py-0.5 rounded">CC</span>
+        </a>
+      </nav>
+
+      <!-- Quick Action & Mobile Hamburger -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <a href="https://youtube.com/@quad-y?si=mXYQkkQHQ5nWWsrf" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-[#ff0033]/15 hover:bg-[#ff0033]/25 border border-[#ff0033]/40 text-xs font-extrabold text-white px-3 py-2 rounded-full transition-all">
+          <span class="w-2 h-2 rounded-full bg-[#ff0033]"></span>
+          <span>유튜브 채널 ↗</span>
+        </a>
+        <a href="#tools" onclick="switchToolTab('diagnosis')" class="hidden sm:inline-flex items-center gap-1.5 bg-[#1b2028] hover:bg-[#252c37] border border-[#2a3039] hover:border-[#ffce40]/50 text-xs font-bold text-[#ffce40] px-3.5 py-2 rounded-full transition-all">
+          <span>30초 증상 진단</span>
+        </a>
+        <button id="mobile-menu-btn" aria-label="메뉴 열기" class="md:hidden bg-[#1b2028] border border-[#2a3039] text-white rounded-xl p-2.5 hover:border-[#ffce40]/50 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer Menu -->
+    <div id="mobile-nav" class="hidden md:hidden bg-[#101419] border-b border-[#2a3039] px-5 py-4 space-y-2">
+      <a href="#symptoms" onclick="closeMobileMenu()" class="block py-2.5 px-3 rounded-xl text-sm font-semibold text-gray-200 hover:bg-[#1b2028] hover:text-[#ffce40]">01 · 증상 클리닉</a>
+      <a href="#lessons" onclick="closeMobileMenu()" class="block py-2.5 px-3 rounded-xl text-sm font-semibold text-gray-200 hover:bg-[#1b2028] hover:text-[#ffce40]">02 · 스윙 레슨</a>
+      <a href="#clubs" onclick="closeMobileMenu()" class="block py-2.5 px-3 rounded-xl text-sm font-semibold text-gray-200 hover:bg-[#1b2028] hover:text-[#ffce40]">03 · 클럽별 가이드</a>
+      <a href="#flight-data" onclick="closeMobileMenu()" class="block py-2.5 px-3 rounded-xl text-sm font-semibold text-[#38bdf8] hover:bg-[#1b2028]">04 · 탄도 &amp; 비거리 데이터</a>
+      <a href="#tools" onclick="closeMobileMenu()" class="block py-2.5 px-3 rounded-xl text-sm font-semibold text-[#50e696] hover:bg-[#1b2028]">05 · 연습 도구 (거리표·체크리스트)</a>
+      <a href="#courses" onclick="closeMobileMenu()" class="block py-2.5 px-3 rounded-xl text-sm font-semibold text-[#ffce40] hover:bg-[#1b2028]">06 · 라운딩 구장 (CC) 정보 &amp; 평가</a>
+      <a href="https://youtube.com/@quad-y?si=mXYQkkQHQ5nWWsrf" target="_blank" rel="noopener noreferrer" onclick="closeMobileMenu()" class="flex items-center justify-between py-2.5 px-3 rounded-xl text-sm font-extrabold text-white bg-[#ff0033]/15 border border-[#ff0033]/35 mt-2">
+        <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-[#ff0033]"></span>QUAD-Y 공식 유튜브 채널</span>
+        <span>↗</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- 2. Hero Section with Interactive 3D Swing Plane Visualizer -->
+    <section class="relative pt-12 pb-16 sm:pt-20 sm:pb-24 overflow-hidden border-b border-[#2a3039]/60" style="background: radial-gradient(ellipse at 78% 22%, rgba(255, 206, 64, 0.12), transparent 45%), linear-gradient(145deg, #12171e 0%, #0b0d10 70%);">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        
+        <!-- Left Hero Copy -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#ffce40]/10 border border-[#ffce40]/30 text-[#ffce40] text-xs font-extrabold tracking-widest">
+            <span class="w-2 h-2 rounded-full bg-[#ffce40] animate-ping"></span>
+            GOLF · 3D VISUAL LESSON
+          </div>
+
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.14] text-white">
+            골프가 안 되는<br />
+            <span class="text-[#ffce40]">이유부터</span> 찾자.
+          </h1>
+
+          <p class="text-[#9ca6b3] text-base sm:text-lg max-w-xl leading-relaxed">
+            3D로 보면 바로 이해되는 골프 — 막연한 감각에 의존하지 말고 내 스윙의 증상부터 체크하고, 하나씩 원리로 교정하는 <strong class="text-white font-semibold">Quad-Y 골프노트</strong>입니다.
+          </p>
+
+          <!-- CTA Buttons -->
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a href="#symptoms" class="inline-flex items-center justify-center gap-2 bg-[#ffce40] hover:bg-[#ffd866] text-[#14181e] font-extrabold text-sm px-6 py-3.5 rounded-full shadow-lg shadow-[#ffce40]/15 transition-all active:scale-95">
+              <span>내 증상 찾기</span>
+              <span>↗</span>
+            </a>
+            <a href="https://youtube.com/@quad-y?si=mXYQkkQHQ5nWWsrf" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 bg-[#14181e] hover:bg-[#1b2028] text-white border border-[#ff0033]/50 hover:border-[#ff0033] font-bold text-sm px-5 py-3.5 rounded-full transition-all active:scale-95">
+              <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-[#ff0033] text-[9px] text-white">▶</span>
+              <span>QUAD-Y 유튜브 ↗</span>
+            </a>
+            <a href="#flight-data" class="inline-flex items-center justify-center gap-2 bg-[#14181e] hover:bg-[#1b2028] text-white border border-[#3a424e] hover:border-[#38bdf8]/60 font-bold text-sm px-5 py-3.5 rounded-full transition-all active:scale-95">
+              <span class="text-[#38bdf8]">●</span>
+              <span>탄도 &amp; 비거리</span>
+            </a>
+          </div>
+
+          <!-- Key Value Badges -->
+          <div class="grid grid-cols-3 gap-4 sm:gap-8 pt-6 border-t border-[#2a3039]/80 max-w-lg">
+            <div>
+              <div class="text-xl sm:text-2xl font-black text-white tracking-tight">3D</div>
+              <div class="text-xs text-[#9ca6b3] mt-0.5">직관적인 동작 이해</div>
+            </div>
+            <div>
+              <div class="text-xl sm:text-2xl font-black text-[#ffce40] tracking-tight">STEP</div>
+              <div class="text-xs text-[#9ca6b3] mt-0.5">단계별 교정 가이드</div>
+            </div>
+            <div>
+              <div class="text-xl sm:text-2xl font-black text-[#50e696] tracking-tight">NOTE</div>
+              <div class="text-xs text-[#9ca6b3] mt-0.5">연습 기록과 체크</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Interactive 3D Swing Plane Visualizer Card -->
+        <div class="lg:col-span-5">
+          <div id="swing-visualizer-card" class="relative rounded-3xl border border-[#343b45] bg-gradient-to-br from-[#1b2028] via-[#13171d] to-[#0d1014] p-6 sm:p-7 shadow-2xl overflow-hidden select-none">
+            <!-- Top Status Bar -->
+            <div class="flex items-center justify-between text-[11px] font-bold tracking-wider text-[#9ca6b3] mb-4">
+              <span class="text-[#ffce40] flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-[#50e696]"></span>
+                3D SWING PLANE VIEW
+              </span>
+              <span id="plane-angle-label" class="bg-[#0b0d10]/80 border border-[#2a3039] px-2.5 py-1 rounded-full text-gray-300">
+                ON-PLANE · 54°
+              </span>
+            </div>
+
+            <!-- Interactive 3D Orbit & Plane Graphic -->
+            <div class="swing-plane-3d relative h-64 sm:h-72 flex items-center justify-center">
+              <!-- Ambient Glow -->
+              <div class="glow-core absolute w-44 h-44 rounded-full bg-[#ffce40]/15 blur-2xl"></div>
+
+              <!-- 3D Axis Grid SVG -->
+              <svg class="w-full h-full max-w-[300px]" viewBox="0 0 300 260" fill="none">
+                <!-- Floor Target Line -->
+                <line x1="20" y1="215" x2="280" y2="215" stroke="#2a3039" stroke-width="1.5" stroke-dasharray="4 4" />
+                <line x1="150" y1="30" x2="150" y2="230" stroke="#2a3039" stroke-width="1" stroke-dasharray="3 3" />
+                
+                <!-- Target Direction Arrow -->
+                <path d="M235 215 L275 215 M268 210 L276 215 L268 220" stroke="#50e696" stroke-width="2" stroke-linecap="round" />
+                <text x="228" y="232" fill="#50e696" font-size="9" font-weight="700" letter-spacing="1">TARGET LINE</text>
+
+                <!-- Dynamic Swing Plane Ellipse -->
+                <g id="svg-plane-group" style="transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); transform-origin: 150px 145px;">
+                  <ellipse cx="150" cy="145" rx="108" ry="44" transform="rotate(-32 150 145)" stroke="#ffce40" stroke-opacity="0.35" stroke-width="1.5" fill="rgba(255,206,64,0.04)" />
+                  <ellipse cx="150" cy="145" rx="108" ry="44" transform="rotate(-32 150 145)" stroke="#ffce40" stroke-width="2.5" class="swing-path-anim" />
+                  <!-- Clubhead Marker -->
+                  <circle cx="242" cy="88" r="6" fill="#ffce40" />
+                  <circle cx="242" cy="88" r="12" stroke="#ffce40" stroke-opacity="0.4" stroke-width="1.5" />
+                </g>
+
+                <!-- Golfer Core Axis -->
+                <line x1="142" y1="78" x2="156" y2="178" stroke="#f3f5f7" stroke-width="3" stroke-linecap="round" />
+                <circle cx="140" cy="64" r="11" stroke="#f3f5f7" stroke-width="2.2" fill="#14181e" />
+                <!-- Golf Ball -->
+                <circle cx="164" cy="215" r="5.5" fill="#ffffff" />
+                <circle cx="164" cy="215" r="10" stroke="#50e696" stroke-opacity="0.5" stroke-width="1" />
+              </svg>
+            </div>
+
+            <!-- Interactive Plane Mode Switcher -->
+            <div class="mt-2 pt-3 border-t border-[#2a3039] flex items-center justify-between gap-2">
+              <span class="text-[11px] text-[#9ca6b3]">궤도 비교:</span>
+              <div class="flex gap-1.5">
+                <button type="button" onclick="setSwingPlaneMode('ideal', this)" class="plane-btn active bg-[#ffce40] text-[#14181e] text-[11px] font-extrabold px-2.5 py-1 rounded-lg transition-all">
+                  정궤도 (54°)
+                </button>
+                <button type="button" onclick="setSwingPlaneMode('steep', this)" class="plane-btn bg-[#14181e] text-[#9ca6b3] hover:text-white border border-[#2a3039] text-[11px] font-bold px-2.5 py-1 rounded-lg transition-all">
+                  가파름 (슬라이스)
+                </button>
+                <button type="button" onclick="setSwingPlaneMode('flat', this)" class="plane-btn bg-[#14181e] text-[#9ca6b3] hover:text-white border border-[#2a3039] text-[11px] font-bold px-2.5 py-1 rounded-lg transition-all">
+                  플랫 (훅)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Interactive '증상 클리닉' (Symptom Clinic) Grid -->
+    <section id="symptoms" class="py-16 sm:py-24">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div>
+            <div class="text-[#ffce40] text-xs font-extrabold tracking-widest">01 / SYMPTOM CLINIC</div>
+            <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-white mt-1">지금 어떤 문제가 있나요?</h2>
+            <p class="text-[#9ca6b3] text-sm mt-1">증상 카드를 누르면 주요 원인과 3D 스윙 체크포인트, 교정 드릴을 바로 볼 수 있습니다.</p>
+          </div>
+          <span class="self-start sm:self-auto inline-flex items-center gap-1.5 rounded-full bg-[#ffce40]/15 text-[#ffce40] px-3.5 py-1.5 text-xs font-extrabold">
+            카드를 클릭해 상세 진단 보기
+          </span>
+        </div>
+
+        <div id="symptom-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Rendered dynamically via JS for clean data binding -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. '오늘의 핵심 레슨' (Featured Lesson) Section -->
+    <section id="lessons" class="py-16 sm:py-24 bg-[#0e1116] border-y border-[#2a3039]/70">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div>
+            <div class="text-[#ffce40] text-xs font-extrabold tracking-widest">02 / FEATURED LESSON</div>
+            <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-white mt-1">오늘의 핵심 레슨</h2>
+            <p class="text-[#9ca6b3] text-sm mt-1">유튜브 레슨 영상과 4단계 체크포인트로 스윙을 순서대로 점검합니다.</p>
+          </div>
+          <button type="button" onclick="toggleYoutubeInput()" class="self-start sm:self-auto inline-flex items-center gap-1.5 bg-[#1b2028] hover:bg-[#242b36] border border-[#2a3039] hover:border-[#ffce40]/50 text-xs font-bold text-gray-200 px-4 py-2 rounded-full transition-all">
+            <span>🔗 유튜브 URL 연결 테스트</span>
+          </button>
+        </div>
+
+        <!-- Optional Collapsible YouTube URL Tester Bar -->
+        <div id="youtube-url-panel" class="hidden mb-6 p-4 rounded-2xl bg-[#14181e] border border-[#ffce40]/40">
+          <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+            <label for="yt-url-input" class="text-xs font-bold text-[#ffce40] whitespace-nowrap">유튜브 링크 입력:</label>
+            <input id="yt-url-input" type="text" placeholder="예: https://www.youtube.com/watch?v=dQw4w9WgXcQ 또는 youtu.be/..." class="flex-1 bg-[#0b0d10] border border-[#2a3039] focus:border-[#ffce40] rounded-xl px-3.5 py-2 text-sm text-white outline-none" />
+            <div class="flex gap-2">
+              <button type="button" onclick="applyYoutubeUrl()" class="bg-[#ffce40] hover:bg-[#ffd866] text-[#14181e] font-extrabold text-xs px-4 py-2.5 rounded-xl transition-all">
+                영상 적용
+              </button>
+              <button type="button" onclick="resetYoutubePlayer()" class="bg-[#1b2028] hover:bg-[#262d38] text-gray-300 font-bold text-xs px-3.5 py-2.5 rounded-xl border border-[#2a3039]">
+                초기화
+              </button>
+            </div>
+          </div>
+          <p class="text-[11px] text-[#9ca6b3] mt-2">일반 유튜브 주소(watch?v=...) 또는 공유 주소(youtu.be/...)를 붙여넣으면 아래 플레이어에 즉시 임베드됩니다.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
+          <!-- Responsive YouTube Video Embed / Demo Area -->
+          <div class="lg:col-span-7 flex flex-col gap-3">
+            <div id="video-wrapper" class="relative w-full aspect-video rounded-3xl border border-[#2a3039] bg-gradient-to-br from-[#232933] to-[#11151b] overflow-hidden shadow-xl flex items-center justify-center">
+              <!-- Default Interactive Demo Player Placeholder -->
+              <div id="video-placeholder" class="text-center p-6 max-w-md">
+                <button type="button" onclick="loadSampleYoutube()" class="w-16 h-16 rounded-full bg-[#ffce40] hover:bg-[#ffd966] text-[#14181e] flex items-center justify-center text-2xl font-black mx-auto mb-4 shadow-lg shadow-[#ffce40]/25 transition-transform hover:scale-105 active:scale-95" aria-label="데모 영상 재생">
+                  ▶
+                </button>
+                <div class="font-extrabold text-white tracking-wide text-base">YOUTUBE 3D LESSON PLAYER</div>
+                <p class="text-xs text-[#9ca6b3] mt-1.5 leading-relaxed">
+                  버튼을 눌러 샘플 영상을 재생하거나, 우측 상단 <span class="text-[#ffce40] font-semibold">[유튜브 URL 연결 테스트]</span>에서 원하는 레슨 링크를 바로 연결해 보세요.
+                </p>
+              </div>
+              <!-- Actual Iframe Container (Hidden until activated) -->
+              <iframe id="yt-iframe" class="hidden w-full h-full" src="" title="Quad-Y Golf Lesson Video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+
+            <!-- Official YouTube Channel Banner -->
+            <a href="https://youtube.com/@quad-y?si=mXYQkkQHQ5nWWsrf" target="_blank" rel="noopener noreferrer" class="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl bg-[#14181e] hover:bg-[#1a1f27] border border-[#2a3039] hover:border-[#ff0033]/50 px-5 py-3.5 transition-all">
+              <div class="flex items-center gap-3">
+                <span class="w-9 h-9 rounded-xl bg-[#ff0033] text-white flex items-center justify-center text-sm font-black shrink-0 shadow-md shadow-[#ff0033]/25">
+                  ▶
+                </span>
+                <div>
+                  <div class="text-xs sm:text-sm font-extrabold text-white group-hover:text-[#ffce40] transition-colors">
+                    QUAD-Y 공식 유튜브 채널 (@quad-y)
+                  </div>
+                  <div class="text-[11px] text-[#9ca6b3]">
+                    3D 골프 스윙 원리 &amp; 증상별 실전 레슨 전체 영상 보러가기
+                  </div>
+                </div>
+              </div>
+              <span class="self-start sm:self-auto inline-flex items-center gap-1 rounded-full bg-[#ff0033]/15 text-white border border-[#ff0033]/40 px-3.5 py-1.5 text-xs font-extrabold whitespace-nowrap group-hover:bg-[#ff0033] transition-colors">
+                채널 바로가기 ↗
+              </span>
+            </a>
+          </div>
+
+          <!-- 4-Step Correction Checklist -->
+          <div class="lg:col-span-5 flex flex-col justify-between bg-[#14181e] border border-[#2a3039] rounded-3xl p-6 sm:p-7">
+            <div>
+              <span class="inline-block rounded-full bg-[#ffce40]/15 text-[#ffce40] px-3 py-1 text-[11px] font-extrabold tracking-wider">
+                DRIVER · LESSON 01
+              </span>
+              <h3 class="text-xl sm:text-2xl font-black text-white mt-3 leading-snug">
+                드라이버 슬라이스,<br />원인부터 바로잡기
+              </h3>
+              <p class="text-[#9ca6b3] text-sm mt-2 leading-relaxed">
+                슬라이스는 결과이고, 원인은 스윙 경로와 페이스 방향의 불일치에 있습니다. 아래 4단계를 순서대로 체크해 보세요.
+              </p>
+            </div>
+
+            <div class="space-y-2.5 mt-6" id="featured-steps">
+              <label class="flex items-center gap-3.5 bg-[#0b0d10]/80 hover:bg-[#1b2028] border border-[#2a3039] p-3.5 rounded-2xl cursor-pointer transition-colors">
+                <input type="checkbox" class="w-4 h-4 accent-[#ffce40] rounded cursor-pointer" onchange="updateStepProgress()" />
+                <span class="text-[#ffce40] font-black text-xs">01</span>
+                <span class="text-sm font-semibold text-gray-100">어드레스 정렬 확인 (발·골반·어깨 라인)</span>
+              </label>
+              <label class="flex items-center gap-3.5 bg-[#0b0d10]/80 hover:bg-[#1b2028] border border-[#2a3039] p-3.5 rounded-2xl cursor-pointer transition-colors">
+                <input type="checkbox" class="w-4 h-4 accent-[#ffce40] rounded cursor-pointer" onchange="updateStepProgress()" />
+                <span class="text-[#ffce40] font-black text-xs">02</span>
+                <span class="text-sm font-semibold text-gray-100">백스윙 궤도 점검 (테이크어웨이 원피스)</span>
+              </label>
+              <label class="flex items-center gap-3.5 bg-[#0b0d10]/80 hover:bg-[#1b2028] border border-[#2a3039] p-3.5 rounded-2xl cursor-pointer transition-colors">
+                <input type="checkbox" class="w-4 h-4 accent-[#ffce40] rounded cursor-pointer" onchange="updateStepProgress()" />
+                <span class="text-[#ffce40] font-black text-xs">03</span>
+                <span class="text-sm font-semibold text-gray-100">다운스윙 경로 체크 (인-아웃 하체 리드)</span>
+              </label>
+              <label class="flex items-center gap-3.5 bg-[#0b0d10]/80 hover:bg-[#1b2028] border border-[#2a3039] p-3.5 rounded-2xl cursor-pointer transition-colors">
+                <input type="checkbox" class="w-4 h-4 accent-[#ffce40] rounded cursor-pointer" onchange="updateStepProgress()" />
+                <span class="text-[#ffce40] font-black text-xs">04</span>
+                <span class="text-sm font-semibold text-gray-100">임팩트 페이스 확인 (손목 릴리즈 타이밍)</span>
+              </label>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-[#2a3039] flex items-center justify-between text-xs">
+              <span class="text-[#9ca6b3]">오늘의 핵심 점검 진행률</span>
+              <span id="step-progress-text" class="font-extrabold text-[#50e696]">0 / 4 완료</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. '클럽별 스윙 레슨' (Club-by-Club Swing Lessons) Grid -->
+    <section id="clubs" class="py-16 sm:py-24">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="mb-8">
+          <div class="text-[#ffce40] text-xs font-extrabold tracking-widest">03 / CLUB GUIDE</div>
+          <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-white mt-1">클럽별 스윙 레슨</h2>
+          <p class="text-[#9ca6b3] text-sm mt-1">클럽마다 다른 셋업과 공의 위치, 핵심 임팩트 원리를 정리했습니다. 카드를 눌러 핵심 가이드를 확인하세요.</p>
+        </div>
+
+        <div id="club-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Rendered dynamically via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 5B. '04 / BALL FLIGHT DATA · 클럽별 탄도 & 비거리 데이터' (#flight-data) -->
+    <section id="flight-data" class="py-16 sm:py-24 bg-[#090d16] border-y border-[#1e293b]">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col gap-5">
+
+        <!-- Flight Data Header & Unit Switcher -->
+        <header class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-1">
+          <div>
+            <div class="text-xs font-extrabold tracking-[0.18em] uppercase text-[#38bdf8]">04 / BALL FLIGHT DATA</div>
+            <h2 class="text-2xl sm:text-4xl font-black tracking-tight leading-[1.18] text-white mt-1.5">
+              클럽별 탄도 &amp; 비거리 데이터
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400 max-w-3xl mt-2 leading-relaxed">
+              프로와 아마추어는 같은 클럽으로 얼마나 다르게 칠까요? 헤드스피드·볼스피드·스매쉬팩터부터 발사각·스핀·최고점·캐리까지 레벨별로 비교해 보세요.
+            </p>
+          </div>
+
+          <div class="fd-unit-toggle self-start md:self-auto" role="group" aria-label="단위 전환 (m/s · m 또는 mph · yd)">
+            <button
+              id="btn-unit-metric"
+              type="button"
+              class="fd-unit-btn is-active"
+              onclick="setFlightUnitSystem('metric')"
+            >
+              m/s · m
+            </button>
+            <button
+              id="btn-unit-imperial"
+              type="button"
+              class="fd-unit-btn"
+              onclick="setFlightUnitSystem('imperial')"
+            >
+              mph · yd
+            </button>
+          </div>
+        </header>
+
+        <!-- Filter Card: 5 Player Level Buttons & 10 Club Buttons -->
+        <div class="fd-card p-4 sm:p-6 flex flex-col gap-4">
+          <div>
+            <div class="text-xs font-bold text-slate-400 mb-2.5">플레이어 레벨</div>
+            <div id="fd-level-pills" class="fd-pill-row" role="group" aria-label="플레이어 레벨 선택"></div>
+          </div>
+
+          <div>
+            <div class="text-xs font-bold text-slate-400 mb-2.5">클럽</div>
+            <div id="fd-club-pills" class="fd-pill-row" role="group" aria-label="클럽 선택"></div>
+          </div>
+        </div>
+
+        <!-- Main Two-Column Grid: Selected Club Detail Card (Left) + Trajectory & Level Comparison (Right) -->
+        <div class="fd-main-grid" aria-label="선택된 레벨 및 클럽 상세 데이터">
+
+          <!-- Left: Selected Club Detail Card -->
+          <article class="fd-card p-5 sm:p-6 flex flex-col justify-between gap-5">
+            <div class="flex flex-col gap-3.5">
+              <div>
+                <span id="fd-summary-level-badge" class="inline-flex items-center px-2.5 py-1 rounded-md bg-[#38bdf8]/15 border border-[#38bdf8]/35 text-[#38bdf8] text-xs font-extrabold">
+                  남자 평균 아마추어
+                </span>
+                <h3 id="fd-summary-club-title" class="text-2xl sm:text-3xl font-black tracking-tight text-white mt-2.5">
+                  드라이버
+                </h3>
+                <p id="fd-summary-level-subtitle" class="text-xs text-slate-400 mt-0.5">
+                  보기 플레이어 (핸디 15~20)
+                </p>
+              </div>
+
+              <!-- Hero Average Carry KPI -->
+              <div class="fd-hero-carry-box">
+                <div class="text-xs font-bold text-slate-400">평균 캐리 비거리</div>
+                <div class="flex items-baseline gap-1.5 mt-1.5 fd-tabular">
+                  <span id="fd-summary-carry-value" class="text-3xl sm:text-[40px] font-black leading-none tracking-tight text-white">196</span>
+                  <span id="fd-summary-carry-unit" class="text-sm font-bold text-slate-400">m</span>
+                </div>
+                <p id="fd-summary-carry-compare" class="text-xs text-slate-400 mt-2 fd-tabular">
+                  남자 투어 프로보다 55m 짧음 · 프로 대비 78%
+                </p>
+              </div>
+
+              <!-- 3 Metrics: 헤드스피드, 볼스피드, 스매쉬팩터 -->
+              <div class="fd-mini-grid-3 fd-tabular">
+                <div class="fd-mini-stat-vertical">
+                  <div class="text-[11px] font-semibold text-slate-400 truncate">헤드스피드</div>
+                  <div id="fd-summary-hs-value" class="text-base sm:text-lg font-extrabold text-white mt-1 leading-tight">41.6</div>
+                  <div id="fd-summary-hs-unit" class="text-[11px] text-slate-400 mt-0.5">m/s</div>
+                </div>
+
+                <div class="fd-mini-stat-vertical">
+                  <div class="text-[11px] font-semibold text-slate-400 truncate">볼스피드</div>
+                  <div id="fd-summary-bs-value" class="text-base sm:text-lg font-extrabold text-white mt-1 leading-tight">59.0</div>
+                  <div id="fd-summary-bs-unit" class="text-[11px] text-slate-400 mt-0.5">m/s</div>
+                </div>
+
+                <div class="fd-mini-stat-vertical">
+                  <div class="text-[11px] font-semibold text-slate-400 truncate">스매쉬팩터</div>
+                  <div id="fd-summary-smash-value" class="text-base sm:text-lg font-extrabold text-white mt-1 leading-tight">1.42</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">볼 ÷ 헤드</div>
+                </div>
+              </div>
+
+              <!-- 4 Flight Metrics: 발사각, 백스핀, 최고점 (탄도), 낙하각 -->
+              <div class="fd-mini-grid-2 fd-tabular">
+                <div class="fd-mini-stat-row">
+                  <span class="text-xs font-semibold text-slate-400 whitespace-nowrap">발사각</span>
+                  <span id="fd-summary-launch-value" class="text-sm font-extrabold text-white whitespace-nowrap">12.5°</span>
+                </div>
+
+                <div class="fd-mini-stat-row">
+                  <span class="text-xs font-semibold text-slate-400 whitespace-nowrap">백스핀</span>
+                  <span id="fd-summary-spin-value" class="text-sm font-extrabold text-white whitespace-nowrap">3,200 rpm</span>
+                </div>
+
+                <div class="fd-mini-stat-row">
+                  <span class="text-xs font-semibold text-slate-400 whitespace-nowrap">최고점 (탄도)</span>
+                  <span id="fd-summary-apex-value" class="text-sm font-extrabold text-white whitespace-nowrap">22 m</span>
+                </div>
+
+                <div class="fd-mini-stat-row">
+                  <span class="text-xs font-semibold text-slate-400 whitespace-nowrap">낙하각</span>
+                  <span id="fd-summary-land-value" class="text-sm font-extrabold text-white whitespace-nowrap">34°</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Level Point Tip Box -->
+            <aside class="fd-level-tip-box" aria-label="이 레벨의 포인트">
+              <div class="flex items-center gap-1.5 text-xs font-extrabold text-[#38bdf8] mb-1.5">
+                <span aria-hidden="true">💡</span>
+                <span>이 레벨의 포인트</span>
+              </div>
+              <p id="fd-summary-level-tip" class="text-xs sm:text-[13px] text-slate-200 leading-relaxed m-0">
+                드라이버 스매쉬팩터가 1.42 전후로 정타가 적고, 스핀이 3,000rpm 이상으로 많아 공이 뜨기만 하고 거리가 손해를 봅니다. 헤드스피드보다 정타율을 먼저 올리면 10~20m가 늘어납니다.
+              </p>
+            </aside>
+          </article>
+
+          <!-- Right Column: Trajectory Chart + Level Comparison Bar Chart -->
+          <div class="flex flex-col gap-5 min-w-0">
+
+            <!-- Right Top: 레벨별 탄도 궤적 비교 · [클럽] -->
+            <div class="fd-card p-5 sm:p-6">
+              <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3.5">
+                <h3 id="fd-trajectory-title" class="text-base sm:text-lg font-black tracking-tight text-white m-0">
+                  레벨별 탄도 궤적 비교 · 드라이버
+                </h3>
+                <span class="text-xs text-slate-400">세로(높이) 축은 가독성을 위해 3배 확대</span>
+              </div>
+
+              <div class="fd-trajectory-frame">
+                <svg
+                  id="fd-trajectory-svg"
+                  class="fd-trajectory-svg"
+                  viewBox="0 0 700 264"
+                  role="img"
+                  aria-label="레벨별 탄도 궤적 비교 그래프"
+                ></svg>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-5 mt-3 text-xs text-slate-400">
+                <span class="inline-flex items-center gap-2">
+                  <span class="inline-block w-[18px] h-[3px] rounded-full bg-[#38bdf8]"></span>
+                  <span class="text-slate-200 font-semibold">선택한 레벨</span>
+                </span>
+                <span class="inline-flex items-center gap-2">
+                  <span class="inline-block w-[18px] h-[2px] rounded-full bg-[#64748b]"></span>
+                  <span>다른 레벨 (마우스를 올리면 이름 표시)</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Right Bottom: 레벨별 비교 · [클럽] -->
+            <div class="fd-card p-5 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                <h3 id="fd-comparison-title" class="text-base sm:text-lg font-black tracking-tight text-white m-0">
+                  레벨별 비교 · 드라이버
+                </h3>
+
+                <select
+                  id="fd-comparison-metric-select"
+                  class="fd-metric-select"
+                  aria-label="비교할 데이터 항목 선택"
+                  onchange="renderFlightComparisonBars()"
+                >
+                  <option value="carry" selected>캐리 비거리</option>
+                  <option value="headSpeed">헤드스피드</option>
+                  <option value="ballSpeed">볼스피드</option>
+                  <option value="apex">최고점</option>
+                  <option value="backspin">백스핀</option>
+                </select>
+              </div>
+
+              <div id="fd-comparison-bars" class="flex flex-col gap-3 mt-3.5 fd-tabular"></div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Full-Width Table: [레벨] 전체 클럽 데이터 -->
+        <div class="fd-card p-5 sm:p-6">
+          <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3.5">
+            <h3 id="fd-full-table-title" class="text-base sm:text-lg font-black tracking-tight text-white m-0">
+              남자 평균 아마추어 전체 클럽 데이터
+            </h3>
+            <span class="text-xs text-slate-400">행을 누르면 해당 클럽으로 전환됩니다</span>
+          </div>
+
+          <div class="fd-table-scroll">
+            <table class="fd-club-table fd-tabular">
+              <thead>
+                <tr id="fd-full-table-head"></tr>
+              </thead>
+              <tbody id="fd-full-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 4 Metric Explanation Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="fd-card p-4 sm:p-[18px]">
+            <div class="text-sm font-extrabold text-white">헤드스피드</div>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed m-0">
+              임팩트 직전 클럽 헤드의 속도. 비거리의 '엔진'에 해당합니다.
+            </p>
+          </div>
+
+          <div class="fd-card p-4 sm:p-[18px]">
+            <div class="text-sm font-extrabold text-white">볼스피드</div>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed m-0">
+              임팩트 직후 공이 출발하는 속도. 캐리 거리와 가장 직접적으로 연결됩니다.
+            </p>
+          </div>
+
+          <div class="fd-card p-4 sm:p-[18px]">
+            <div class="text-sm font-extrabold text-white">스매쉬팩터</div>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed m-0">
+              볼스피드 ÷ 헤드스피드. 정타율 지표로, 드라이버 최대치는 약 1.50입니다.
+            </p>
+          </div>
+
+          <div class="fd-card p-4 sm:p-[18px]">
+            <div class="text-sm font-extrabold text-white">최고점 · 낙하각</div>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed m-0">
+              탄도의 높이와 공이 떨어지는 각도. 낙하각이 클수록 그린에 잘 멈춥니다.
+            </p>
+          </div>
+        </div>
+
+        <!-- Footnote -->
+        <p class="text-[11.5px] sm:text-xs text-slate-500 leading-relaxed px-0.5 m-0">
+          ※ 투어 프로 수치는 런치 모니터(TrackMan) 기준으로 공개된 PGA·LPGA 투어 평균을, 아마추어 수치는 핸디캡별 공개 통계를 바탕으로 정리한 참고용 평균값입니다. 개인의 장비·스윙·환경(기온, 고도, 공)에 따라 달라질 수 있습니다.
+        </p>
+
+      </div>
+    </section>
+
+    <!-- 6. Fully Working '연습할 때 바로 쓰는 도구' (Interactive Practice Tools) -->
+    <section id="tools" class="py-16 sm:py-24 bg-[#0e1116] border-t border-[#2a3039]/70">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div>
+            <div class="text-[#50e696] text-xs font-extrabold tracking-widest">05 / PRACTICE TOOLS · AUTO-SAVED</div>
+            <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-white mt-1">연습할 때 바로 쓰는 도구</h2>
+            <p class="text-[#9ca6b3] text-sm mt-1">레슨을 읽는 데서 끝내지 않고, 브라우저에 자동 저장되는 나만의 연습 노트로 연결합니다.</p>
+          </div>
+
+          <!-- Tool Switcher Tabs -->
+          <div class="inline-flex p-1.5 rounded-2xl bg-[#14181e] border border-[#2a3039] self-start md:self-auto">
+            <button type="button" id="tab-diagnosis" onclick="switchToolTab('diagnosis')" class="tool-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-[#ffce40] text-[#14181e] transition-all">
+              🧩 증상 진단
+            </button>
+            <button type="button" id="tab-wedge" onclick="switchToolTab('wedge')" class="tool-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-[#9ca6b3] hover:text-white transition-all">
+              📐 웨지 거리표
+            </button>
+            <button type="button" id="tab-checklist" onclick="switchToolTab('checklist')" class="tool-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-[#9ca6b3] hover:text-white transition-all">
+              ☑️ 연습 체크리스트
+            </button>
+          </div>
+        </div>
+
+        <!-- Workspace Container -->
+        <div class="rounded-3xl bg-[#14181e] border border-[#2a3039] p-5 sm:p-8 shadow-2xl">
+          
+          <!-- TOOL 1: 증상 진단 (Quick 3-Question Symptom Checker) -->
+          <div id="panel-diagnosis" class="tool-panel">
+            <div class="flex flex-col lg:flex-row gap-8">
+              <div class="lg:w-7/12 space-y-6">
+                <div>
+                  <span class="text-xs font-extrabold text-[#ffce40] tracking-wider">3-QUESTION SELF CHECK</span>
+                  <h3 class="text-xl font-black text-white mt-1">3가지 질문으로 오늘 교정할 레슨 찾기</h3>
+                  <p class="text-xs text-[#9ca6b3] mt-1">현재 가장 자주 나오는 미스 패턴을 선택하면 맞춤형 처방 레슨을 추천합니다.</p>
+                </div>
+
+                <!-- Q1 -->
+                <div class="space-y-2.5">
+                  <div class="text-sm font-bold text-gray-200">Q1. 공의 출발 방향과 휘어짐(구질)은 어떤가요?</div>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <button type="button" onclick="selectDiag('q1', 'right', this)" class="diag-q1 text-left p-3 rounded-xl border border-[#2a3039] bg-[#0b0d10] hover:border-[#ffce40]/60 text-xs font-semibold text-gray-300 transition-all">
+                      ↗️ 오른쪽으로 크게 휨
+                    </button>
+                    <button type="button" onclick="selectDiag('q1', 'left', this)" class="diag-q1 text-left p-3 rounded-xl border border-[#2a3039] bg-[#0b0d10] hover:border-[#ffce40]/60 text-xs font-semibold text-gray-300 transition-all">
+                      ↩️ 왼쪽으로 급격히 감김
+                    </button>
+                    <button type="button" onclick="selectDiag('q1', 'straight_miss', this)" class="diag-q1 text-left p-3 rounded-xl border border-[#2a3039] bg-[#0b0d10] hover:border-[#ffce40]/60 text-xs font-semibold text-gray-300 transition-all">
+                      ↕️ 방향보다 타점·탄도 문제
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Q2 -->
+                <div class="space-y-2.5">
+                  <div class="text-sm font-bold text-gray-200">Q2. 임팩트 순간 클럽이 지면과 만나는 느낌은?</div>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <button type="button" onclick="selectDiag('q2', 'fat', this)" class="diag-q2 text-left p-3 rounded-xl border border-[#2a3039] bg-[#0b0d10] hover:border-[#ffce40]/60 text-xs font-semibold text-gray-300 transition-all">
+                      ⛳ 공 뒤 땅을 먼저 때림
+                    </button>
+                    <button type="button" onclick="selectDiag('q2', 'thin', this)" class="diag-q2 text-left p-3 rounded-xl border border-[#2a3039] bg-[#0b0d10] hover:border-[#ffce40]/60 text-xs font-semibold text-gray-300 transition-all">
+                      〰️ 공 윗머리를 까서 낮게 감
+                    </button>
+                    <button type="button" onclick="selectDiag('q2', 'inconsistent', this)" class="diag-q2 text-left p-3 rounded-xl border border-[#2a3039] bg-[#0b0d10] hover:border-[#ffce40]/60 text-xs font-semibold text-gray-300 transition-all">
+                      📏 정타가 들쭉날쭉함
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Q3 -->
+                <div class="space-y-2.5">
+                  <div class="text-sm font-bold text-gray-200">Q3. 가장 스트레스를 받는 클럽 영역은?</div>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <button type="button" onclick="selectDiag('q3', 'driver', this)" class="diag-q3 text-left p-3 rounded-xl border border-[#2a3039] bg-[#0b0d10] hover:border-[#ffce40]/60 text-xs font-semibold text-gray-300 transition-all">
+                      🏌️ 드라이버 · 우드 티샷
+                    </button>
+                    <button type="button" onclick="selectDiag('q3', 'iron', this)" class="diag-q3 text-left p-3 rounded-xl border border-[#2a3039] bg-[#0b0d10] hover:border-[#ffce40]/60 text-xs font-semibold text-gray-300 transition-all">
+                      🏌🏻 아이언 · 웨지 세컨샷
+                    </button>
+                    <button type="button" onclick="selectDiag('q3', 'putter', this)" class="diag-q3 text-left p-3 rounded-xl border border-[#2a3039] bg-[#0b0d10] hover:border-[#ffce40]/60 text-xs font-semibold text-gray-300 transition-all">
+                      🎯 그린 주변 · 퍼팅
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Diagnosis Result Card -->
+              <div class="lg:w-5/12 flex flex-col justify-between rounded-2xl bg-[#0b0d10] border border-[#2a3039] p-6">
+                <div id="diag-result-box">
+                  <span class="inline-block px-3 py-1 rounded-full bg-[#50e696]/15 text-[#50e696] text-[11px] font-extrabold">
+                    REAL-TIME DIAGNOSIS
+                  </span>
+                  <h4 id="diag-title" class="text-lg sm:text-xl font-black text-white mt-3">
+                    왼쪽 질문을 선택해 주세요
+                  </h4>
+                  <p id="diag-desc" class="text-xs sm:text-sm text-[#9ca6b3] mt-2 leading-relaxed">
+                    3가지 항목을 고르면 가장 우선순위가 높은 교정 포인트와 연습 드릴을 즉시 제안해 드립니다.
+                  </p>
+                  <div id="diag-checkpoints" class="mt-4 space-y-2 hidden"></div>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-[#2a3039] flex items-center justify-between gap-2">
+                  <button type="button" onclick="resetDiagnosis()" class="text-xs text-[#9ca6b3] hover:text-white underline">
+                    선택 초기화
+                  </button>
+                  <button type="button" id="diag-action-btn" onclick="openRecommendedSymptom()" class="hidden bg-[#ffce40] hover:bg-[#ffd866] text-[#14181e] font-extrabold text-xs px-4 py-2.5 rounded-xl transition-all">
+                    해당 증상 상세 레슨 열기 ↗
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TOOL 2: 나만의 웨지 거리표 (Editable Wedge Distance Table) -->
+          <div id="panel-wedge" class="tool-panel hidden">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+              <div>
+                <span class="text-xs font-extrabold text-[#50e696] tracking-wider">WEDGE CLOCK SYSTEM · AUTO SAVED</span>
+                <h3 class="text-xl font-black text-white mt-1">나만의 웨지 거리표 (단위: m)</h3>
+                <p class="text-xs text-[#9ca6b3] mt-1">8시(하프), 9시(쓰리쿼터), 10시 반 스윙별 캐리 거리를 입력하면 자동 저장됩니다.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="addWedgeRow()" class="bg-[#1b2028] hover:bg-[#252c37] border border-[#2a3039] text-white text-xs font-bold px-3.5 py-2 rounded-xl transition-all">
+                  + 클럽 추가
+                </button>
+                <button type="button" onclick="resetWedgeTable()" class="bg-[#1b2028] hover:bg-[#252c37] border border-[#2a3039] text-[#9ca6b3] hover:text-white text-xs font-bold px-3.5 py-2 rounded-xl transition-all">
+                  기본값 복원
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto rounded-2xl border border-[#2a3039]">
+              <table class="w-full text-left border-collapse min-w-[560px]">
+                <thead>
+                  <tr class="bg-[#0b0d10] border-b border-[#2a3039] text-xs font-extrabold text-[#9ca6b3]">
+                    <th class="py-3.5 px-4">클럽 / 로프트</th>
+                    <th class="py-3.5 px-4 text-[#ffce40]">🕗 8시 스윙 (m)</th>
+                    <th class="py-3.5 px-4 text-[#50e696]">🕘 9시 스윙 (m)</th>
+                    <th class="py-3.5 px-4 text-sky-400">🕥 10시 반 스윙 (m)</th>
+                    <th class="py-3.5 px-4">메모 (탄도·런)</th>
+                    <th class="py-3.5 px-3 text-center">삭제</th>
+                  </tr>
+                </thead>
+                <tbody id="wedge-table-body" class="divide-y divide-[#2a3039] text-sm">
+                  <!-- Rendered dynamically via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TOOL 3: 연습 체크리스트 (Interactive Practice Checklist) -->
+          <div id="panel-checklist" class="tool-panel hidden">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+              <div>
+                <span class="text-xs font-extrabold text-[#ffce40] tracking-wider">RANGE ROUTINE · AUTO SAVED</span>
+                <h3 class="text-xl font-black text-white mt-1">오늘의 연습장 체크리스트</h3>
+                <p class="text-xs text-[#9ca6b3] mt-1">연습장에서 무작정 공만 치지 말고, 오늘 교정할 핵심 동작을 체크하며 연습하세요.</p>
+              </div>
+              <div class="flex items-center gap-3">
+                <span id="practice-progress-badge" class="px-3 py-1.5 rounded-full bg-[#50e696]/15 text-[#50e696] text-xs font-extrabold">
+                  0% 달성
+                </span>
+                <button type="button" onclick="uncheckAllPractice()" class="text-xs text-[#9ca6b3] hover:text-white underline">
+                  체크 모두 해제
+                </button>
+              </div>
+            </div>
+
+            <!-- Add New Drill Form -->
+            <form onsubmit="addPracticeItem(event)" class="flex flex-col sm:flex-row gap-2.5 mb-6">
+              <input id="new-practice-input" type="text" placeholder="새 연습 항목 입력 (예: 7번 아이언 하프스윙 20구 릴리즈 체크)" class="flex-1 bg-[#0b0d10] border border-[#2a3039] focus:border-[#ffce40] rounded-xl px-4 py-3 text-sm text-white outline-none" />
+              <button type="submit" class="bg-[#ffce40] hover:bg-[#ffd866] text-[#14181e] font-extrabold text-xs sm:text-sm px-5 py-3 rounded-xl transition-all whitespace-nowrap">
+                + 항목 추가
+              </button>
+            </form>
+
+            <!-- Checklist Items -->
+            <div id="practice-list" class="space-y-2.5">
+              <!-- Rendered dynamically via JS -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. New Section: '06 / COURSE REVIEW · 라운딩 구장 (CC) 정보 & 평가' -->
+    <section id="courses" class="py-16 sm:py-24 border-t border-[#2a3039]/70">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div>
+            <div class="text-[#ffce40] text-xs font-extrabold tracking-widest">06 / COURSE REVIEW · AUTO-SAVED</div>
+            <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-white mt-1">라운딩 구장 (CC) 정보 &amp; 평가</h2>
+            <p class="text-[#9ca6b3] text-sm mt-1">구장별 코스 컨디션, 그린 스피드, 공략 포인트를 확인하고 내 스코어와 한줄 평점을 기록해 보세요.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" onclick="resetCoursesToDefault()" class="bg-[#14181e] hover:bg-[#1b2028] border border-[#2a3039] text-[#9ca6b3] hover:text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all">
+              기본 구장 복원
+            </button>
+            <button type="button" onclick="openAddCourseModal()" class="inline-flex items-center gap-1.5 bg-[#ffce40] hover:bg-[#ffd866] text-[#14181e] font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg shadow-[#ffce40]/15 transition-all active:scale-95">
+              <span>+ 새 구장 리뷰 등록</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Region Filter Tabs + Search & Sort Controls -->
+        <div class="rounded-2xl bg-[#14181e] border border-[#2a3039] p-4 mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <!-- Region Filter Pills -->
+          <div class="flex flex-wrap items-center gap-1.5" id="course-region-tabs">
+            <button type="button" onclick="setCourseRegionFilter('전체', this)" class="course-region-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-[#ffce40] text-[#14181e] transition-all">
+              전체
+            </button>
+            <button type="button" onclick="setCourseRegionFilter('경기권', this)" class="course-region-btn px-3.5 py-2 rounded-xl text-xs font-bold text-[#9ca6b3] hover:text-white bg-[#0b0d10] border border-[#2a3039] transition-all">
+              경기권
+            </button>
+            <button type="button" onclick="setCourseRegionFilter('강원권', this)" class="course-region-btn px-3.5 py-2 rounded-xl text-xs font-bold text-[#9ca6b3] hover:text-white bg-[#0b0d10] border border-[#2a3039] transition-all">
+              강원권
+            </button>
+            <button type="button" onclick="setCourseRegionFilter('충청권', this)" class="course-region-btn px-3.5 py-2 rounded-xl text-xs font-bold text-[#9ca6b3] hover:text-white bg-[#0b0d10] border border-[#2a3039] transition-all">
+              충청권
+            </button>
+            <button type="button" onclick="setCourseRegionFilter('영남/호남/제주', this)" class="course-region-btn px-3.5 py-2 rounded-xl text-xs font-bold text-[#9ca6b3] hover:text-white bg-[#0b0d10] border border-[#2a3039] transition-all">
+              영남/호남/제주
+            </button>
+          </div>
+
+          <!-- Search & Difficulty Filter -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <select id="course-difficulty-filter" onchange="renderCoursesGrid()" aria-label="난이도 필터" class="bg-[#0b0d10] border border-[#2a3039] focus:border-[#ffce40] rounded-xl px-3 py-2 text-xs font-semibold text-gray-200 outline-none">
+              <option value="all">난이도: 전체</option>
+              <option value="easy">초중급 친화 (넓은 페어웨이)</option>
+              <option value="medium">중급 밸런스 (전략형)</option>
+              <option value="hard">상급 챌린지 (빠른 그린·언듈레이션)</option>
+            </select>
+            <div class="relative">
+              <input id="course-search-input" type="text" oninput="renderCoursesGrid()" placeholder="구장명, 지역, 태그 검색..." class="w-full sm:w-56 bg-[#0b0d10] border border-[#2a3039] focus:border-[#ffce40] rounded-xl pl-3.5 pr-8 py-2 text-xs text-white outline-none" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[#9ca6b3] text-xs">🔍</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Summary Stats Bar -->
+        <div id="course-summary-bar" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+          <!-- Rendered dynamically via JS -->
+        </div>
+
+        <!-- CC Cards Grid -->
+        <div id="courses-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- Rendered dynamically via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom CTA Banner -->
+    <section class="py-14 sm:py-20">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="rounded-3xl border border-[#67552a] p-7 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6" style="background: linear-gradient(115deg, #2b2312 0%, #14181e 65%);">
+          <div>
+            <div class="text-[#ffce40] text-xs font-extrabold tracking-widest">QUAD-Y GOLF NOTE</div>
+            <h2 class="text-2xl sm:text-3xl font-black text-white mt-1.5 leading-snug">
+              감각에 의존하지 말고,<br />이해하고 반복하자.
+            </h2>
+            <p class="text-[#9ca6b3] text-sm mt-2">증상부터 원리까지, 아마추어 골퍼를 위한 실전 3D 골프 노트.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <a href="https://youtube.com/@quad-y?si=mXYQkkQHQ5nWWsrf" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 bg-[#14181e] hover:bg-[#1e242d] text-white border border-[#ff0033]/50 hover:border-[#ff0033] font-extrabold text-sm px-5 py-3.5 rounded-full transition-all whitespace-nowrap">
+              <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-[#ff0033] text-[9px] text-white">▶</span>
+              <span>유튜브 채널 구독하기 ↗</span>
+            </a>
+            <a href="#symptoms" class="inline-flex items-center justify-center gap-2 bg-[#ffce40] hover:bg-[#ffd866] text-[#14181e] font-extrabold text-sm px-6 py-3.5 rounded-full shadow-lg transition-all whitespace-nowrap">
+              <span>증상 클리닉 다시 보기 ↗</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 7. Footer -->
+  <footer class="border-t border-[#2a3039] py-10 text-xs text-[#9ca6b3]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div>
+        <div class="font-black tracking-widest text-sm text-white">QUAD<span class="text-[#ffce40]">-Y</span> GOLF NOTE</div>
+        <p class="mt-1">3D로 보면 바로 이해되는 골프 — 증상부터 체크하는 실전 레슨 노트</p>
+      </div>
+      <div class="sm:text-right space-y-1">
+        <div class="flex flex-wrap gap-4">
+          <a href="#symptoms" class="hover:text-white">증상 클리닉</a>
+          <a href="#lessons" class="hover:text-white">스윙 레슨</a>
+          <a href="#clubs" class="hover:text-white">클럽별 가이드</a>
+          <a href="#flight-data" class="hover:text-white text-[#38bdf8]">탄도 &amp; 비거리</a>
+          <a href="#tools" class="hover:text-white">연습 도구</a>
+          <a href="#courses" class="hover:text-white text-[#ffce40]">구장 리뷰</a>
+          <a href="https://youtube.com/@quad-y?si=mXYQkkQHQ5nWWsrf" target="_blank" rel="noopener noreferrer" class="hover:text-white text-[#ff5454] font-bold">YouTube (@quad-y) ↗</a>
+        </div>
+        <p class="text-[11px] text-gray-500">© 2026 QUAD-Y. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- CC Detail & Interactive Evaluation Modal -->
+  <div id="course-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm" onclick="closeCourseModalOnBackdrop(event)">
+    <div class="relative w-full max-w-2xl rounded-3xl bg-[#14181e] border border-[#38414e] p-6 sm:p-8 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="cm-region-badge" class="inline-block px-3 py-1 rounded-full bg-[#ffce40]/15 text-[#ffce40] text-[11px] font-extrabold tracking-wider">
+              경기권
+            </span>
+            <span id="cm-type-badge" class="inline-block px-2.5 py-1 rounded-full bg-[#1b2028] border border-[#2a3039] text-gray-300 text-[11px] font-bold">
+              54홀 · 회원제/퍼블릭
+            </span>
+          </div>
+          <h3 id="cm-title" class="text-2xl font-black text-white mt-2">구장 이름</h3>
+          <p id="cm-location" class="text-xs sm:text-sm text-[#9ca6b3] mt-0.5">위치 정보</p>
+        </div>
+        <button type="button" onclick="closeCourseModal()" aria-label="닫기" class="w-9 h-9 rounded-full bg-[#1b2028] hover:bg-[#28303c] border border-[#2a3039] text-gray-300 hover:text-white flex items-center justify-center text-lg">
+          ✕
+        </button>
+      </div>
+
+      <!-- Course Specs Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-5">
+        <div class="rounded-2xl bg-[#0b0d10] border border-[#2a3039] p-3">
+          <div class="text-[10px] font-bold text-[#9ca6b3]">잔디 종류</div>
+          <div id="cm-grass" class="text-xs sm:text-sm font-extrabold text-white mt-1">-</div>
+        </div>
+        <div class="rounded-2xl bg-[#0b0d10] border border-[#2a3039] p-3">
+          <div class="text-[10px] font-bold text-[#9ca6b3]">평균 그린 스피드</div>
+          <div id="cm-green-speed" class="text-xs sm:text-sm font-extrabold text-[#50e696] mt-1">-</div>
+        </div>
+        <div class="rounded-2xl bg-[#0b0d10] border border-[#2a3039] p-3">
+          <div class="text-[10px] font-bold text-[#9ca6b3]">코스 전장 / 타입</div>
+          <div id="cm-yardage" class="text-xs sm:text-sm font-extrabold text-white mt-1">-</div>
+        </div>
+        <div class="rounded-2xl bg-[#0b0d10] border border-[#2a3039] p-3">
+          <div class="text-[10px] font-bold text-[#9ca6b3]">종합 평점</div>
+          <div id="cm-overall-rating" class="text-xs sm:text-sm font-extrabold text-[#ffce40] mt-1">★ 0.0</div>
+        </div>
+      </div>
+
+      <!-- Course Overview & Quad-Y Swing Tip -->
+      <div class="mt-4 space-y-3">
+        <div class="rounded-2xl bg-[#0b0d10] border border-[#2a3039] p-4">
+          <div class="text-xs font-extrabold text-gray-200 mb-1">📋 코스 특징 &amp; 레이아웃</div>
+          <p id="cm-description" class="text-xs sm:text-sm text-[#9ca6b3] leading-relaxed"></p>
+        </div>
+        <div class="rounded-2xl bg-[#0b0d10] border border-[#ffce40]/30 p-4">
+          <div class="text-xs font-extrabold text-[#ffce40] mb-1">🧭 QUAD-Y 코스 공략 스윙 포인트</div>
+          <p id="cm-swing-tip" class="text-xs sm:text-sm text-gray-200 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <!-- Interactive Evaluation & Round Score Form -->
+      <form id="cm-eval-form" onsubmit="saveCourseEvaluation(event)" class="mt-6 pt-5 border-t border-[#2a3039] space-y-4">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-black text-white">✍️ 내 라운딩 기록 &amp; 구장 평가 남기기</span>
+          <span class="text-[11px] text-[#50e696] font-bold">브라우저 자동 저장</span>
+        </div>
+
+        <!-- Star Rating Selector -->
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-[#0b0d10] border border-[#2a3039] rounded-2xl p-3.5">
+          <span class="text-xs font-bold text-gray-300">종합 만족도 별점</span>
+          <div class="flex items-center gap-1.5" id="cm-star-selector">
+            <button type="button" onclick="setModalStarRating(1)" class="cm-star-btn text-2xl transition-transform hover:scale-110" data-star="1">★</button>
+            <button type="button" onclick="setModalStarRating(2)" class="cm-star-btn text-2xl transition-transform hover:scale-110" data-star="2">★</button>
+            <button type="button" onclick="setModalStarRating(3)" class="cm-star-btn text-2xl transition-transform hover:scale-110" data-star="3">★</button>
+            <button type="button" onclick="setModalStarRating(4)" class="cm-star-btn text-2xl transition-transform hover:scale-110" data-star="4">★</button>
+            <button type="button" onclick="setModalStarRating(5)" class="cm-star-btn text-2xl transition-transform hover:scale-110" data-star="5">★</button>
+            <span id="cm-star-text" class="ml-2 text-xs font-extrabold text-[#ffce40]">5.0점</span>
+          </div>
+        </div>
+
+        <!-- 4 Metrics Sliders -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-[#0b0d10] border border-[#2a3039] rounded-2xl p-3.5">
+            <div class="flex justify-between text-xs font-bold mb-1.5">
+              <span class="text-gray-300">페어웨이 컨디션</span>
+              <span id="val-fairway" class="text-[#50e696]">4.5</span>
+            </div>
+            <input id="input-fairway" type="range" min="1" max="5" step="0.5" value="4.5" oninput="document.getElementById('val-fairway').textContent=this.value" class="w-full accent-[#50e696] cursor-pointer" />
+          </div>
+          <div class="bg-[#0b0d10] border border-[#2a3039] rounded-2xl p-3.5">
+            <div class="flex justify-between text-xs font-bold mb-1.5">
+              <span class="text-gray-300">그린 스피드 · 관리</span>
+              <span id="val-green" class="text-[#50e696]">4.5</span>
+            </div>
+            <input id="input-green" type="range" min="1" max="5" step="0.5" value="4.5" oninput="document.getElementById('val-green').textContent=this.value" class="w-full accent-[#50e696] cursor-pointer" />
+          </div>
+          <div class="bg-[#0b0d10] border border-[#2a3039] rounded-2xl p-3.5">
+            <div class="flex justify-between text-xs font-bold mb-1.5">
+              <span class="text-gray-300">코스 난이도 · 전략성</span>
+              <span id="val-difficulty" class="text-[#ffce40]">4.0</span>
+            </div>
+            <input id="input-difficulty" type="range" min="1" max="5" step="0.5" value="4.0" oninput="document.getElementById('val-difficulty').textContent=this.value" class="w-full accent-[#ffce40] cursor-pointer" />
+          </div>
+          <div class="bg-[#0b0d10] border border-[#2a3039] rounded-2xl p-3.5">
+            <div class="flex justify-between text-xs font-bold mb-1.5">
+              <span class="text-gray-300">캐디 · 서비스 · 가성비</span>
+              <span id="val-service" class="text-sky-400">4.5</span>
+            </div>
+            <input id="input-service" type="range" min="1" max="5" step="0.5" value="4.5" oninput="document.getElementById('val-service').textContent=this.value" class="w-full accent-sky-400 cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- Score, Date & One-line Note -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="input-my-score" class="block text-[11px] font-bold text-[#9ca6b3] mb-1">내 스코어 (타수)</label>
+            <input id="input-my-score" type="number" min="55" max="160" placeholder="예: 84" class="w-full bg-[#0b0d10] border border-[#2a3039] focus:border-[#ffce40] rounded-xl px-3 py-2.5 text-sm font-bold text-white outline-none" />
+          </div>
+          <div>
+            <label for="input-round-date" class="block text-[11px] font-bold text-[#9ca6b3] mb-1">라운딩 날짜</label>
+            <input id="input-round-date" type="date" class="w-full bg-[#0b0d10] border border-[#2a3039] focus:border-[#ffce40] rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white outline-none" />
+          </div>
+          <div>
+            <label for="input-course-tags" class="block text-[11px] font-bold text-[#9ca6b3] mb-1">특징 태그 (쉼표 구분)</label>
+            <input id="input-course-tags" type="text" placeholder="예: 페어웨이넓음, 빠른그린" class="w-full bg-[#0b0d10] border border-[#2a3039] focus:border-[#ffce40] rounded-xl px-3 py-2.5 text-xs text-white outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label for="input-my-memo" class="block text-[11px] font-bold text-[#9ca6b3] mb-1">내 한줄 공략 &amp; 후기 메모</label>
+          <input id="input-my-memo" type="text" placeholder="예: 파5 세컨샷은 우측 벙커 피해서 중앙 공략, 오르막 퍼팅이 생각보다 느림" class="w-full bg-[#0b0d10] border border-[#2a3039] focus:border-[#ffce40] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white outline-none" />
+        </div>
+
+        <div class="flex items-center justify-between gap-3 pt-2">
+          <button type="button" id="cm-delete-btn" onclick="deleteCurrentCourse()" class="hidden text-xs text-[#ff5454] hover:underline font-bold">
+            이 구장 삭제
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeCourseModal()" class="bg-[#1b2028] hover:bg-[#262d38] text-gray-300 font-bold text-xs px-4 py-2.5 rounded-xl border border-[#2a3039]">
+              취소
+            </button>
+            <button type="submit" class="bg-[#ffce40] hover:bg-[#ffd866] text-[#14181e] font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-lg">
+              평가 &amp; 기록 저장하기
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add New CC Modal -->
+  <div id="add-course-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm" onclick="if(event.target.id==='add-course-modal') closeAddCourseModal()">
+    <div class="relative w-full max-w-lg rounded-3xl bg-[#14181e] border border-[#38414e] p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-4 mb-5">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-[#50e696]/15 text-[#50e696] text-[11px] font-extrabold">
+            NEW COURSE REVIEW
+          </span>
+          <h3 class="text-xl font-black text-white mt-2">새 라운딩 구장 (CC) 등록</h3>
+          <p class="text-xs text-[#9ca6b3] mt-0.5">다녀온 구장 정보와 내 스코어를 직접 등록해 나만의 골프장 노트를 만드세요.</p>
+        </div>
+        <button type="button" onclick="closeAddCourseModal()" aria-label="닫기" class="w-9 h-9 rounded-full bg-[#1b2028] hover:bg-[#28303c] border border-[#2a3039] text-gray-300 hover:text-white flex items-center justify-center text-lg">
+          ✕
+        </button>
+      </div>
+
+      <form onsubmit="submitNewCourse(event)" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-[#9ca6b3] mb-1">구장명 (CC) *</label>
+            <input id="new-cc-name" type="text" required placeholder="예: 남서울 CC" class="w-full bg-[#0b0d10] border border-[#2a3039] focus:border-[#ffce40] rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-[#9ca6b3] mb-1">권역 *</label>
+            <select id="new-cc-region" class="w-full bg-[#0b0d10] border border-[#2a3039] focus:border-[#ffce40] rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+              <option value="경기권">경기권</option>
+              <option value="강원권">강원권</option>
+              <option value="충청권">충청권</option>
+              <option value="영남/호남/제주">영남/호남/제주</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-[#9ca6b3] mb-1">상세 지역</label>
+            <input id="new-cc-location" type="text" placeholder="예: 경기 성남" class="w-full bg-[#0b0d10] border border-[#2a3039] focus:border-[#ffce40] rounded-xl px-3 py-2.5 text-xs text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-[#9ca6b3] mb-1">홀 수 · 운영</label>
+            <input id="new-cc-holes" type="text" placeholder="예: 18홀 · 회원제" class="w-full bg-[#0b0d10] border border-[#2a3039] focus:border-[#ffce40] rounded-xl px-3 py-2.5 text-xs text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-[#9ca6b3] mb-1">그린 스피드</label>
+            <input id="new-cc-speed" type="text" placeholder="예: 2.8m" class="w-full bg-[#0b0d10] border border-[#2a3039] focus:border-[#ffce40] rounded-xl px-3 py-2.5 text-xs text-white outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-[#9ca6b3] mb-1">난이도 성격</label>
+            <select id="new-cc-diff-level" class="w-full bg-[#0b0d10] border border-[#2a3039] focus:border-[#ffce40] rounded-xl px-3 py-2.5 text-xs text-white outline-none">
+              <option value="easy">초중급 친화</option>
+              <option value="medium" selected>중급 밸런스</option>
+              <option value="hard">상급 챌린지</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-[#9ca6b3] mb-1">종합 평점 (1~5)</label>
+            <input id="new-cc-rating" type="number" min="1" max="5" step="0.1" value="4.5" class="w-full bg-[#0b0d10] border border-[#2a3039] focus:border-[#ffce40] rounded-xl px-3 py-2.5 text-xs font-bold text-[#ffce40] outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-[#9ca6b3] mb-1">내 스코어 (선택)</label>
+            <input id="new-cc-score" type="number" min="55" max="160" placeholder="예: 88" class="w-full bg-[#0b0d10] border border-[#2a3039] focus:border-[#ffce40] rounded-xl px-3 py-2.5 text-xs text-white outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-[#9ca6b3] mb-1">특징 태그 (쉼표로 구분)</label>
+          <input id="new-cc-tags" type="text" placeholder="예: 빠른그린, 산악형, 도심접근성" class="w-full bg-[#0b0d10] border border-[#2a3039] focus:border-[#ffce40] rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-[#9ca6b3] mb-1">코스 특징 및 공략 메모</label>
+          <textarea id="new-cc-desc" rows="2" placeholder="페어웨이 폭, 그린 언듈레이션, 티샷 공략 포인트 등을 적어주세요." class="w-full bg-[#0b0d10] border border-[#2a3039] focus:border-[#ffce40] rounded-xl px-3.5 py-2.5 text-xs text-white outline-none"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAddCourseModal()" class="bg-[#1b2028] hover:bg-[#262d38] text-gray-300 font-bold text-xs px-4 py-2.5 rounded-xl border border-[#2a3039]">
+            취소
+          </button>
+          <button type="submit" class="bg-[#ffce40] hover:bg-[#ffd866] text-[#14181e] font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-lg">
+            구장 등록하기
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Detail Modal / Drawer (Used for Symptom Clinic & Club Guide) -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm" onclick="closeModalOnBackdrop(event)">
+    <div class="relative w-full max-w-xl rounded-3xl bg-[#14181e] border border-[#38414e] p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span id="modal-badge" class="inline-block px-3 py-1 rounded-full bg-[#ffce40]/15 text-[#ffce40] text-[11px] font-extrabold tracking-wider">
+            SYMPTOM CLINIC
+          </span>
+          <h3 id="modal-title" class="text-2xl font-black text-white mt-2">제목</h3>
+          <p id="modal-subtitle" class="text-sm text-[#9ca6b3] mt-1">부제목</p>
+        </div>
+        <button type="button" onclick="closeDetailModal()" aria-label="닫기" class="w-9 h-9 rounded-full bg-[#1b2028] hover:bg-[#28303c] border border-[#2a3039] text-gray-300 hover:text-white flex items-center justify-center text-lg">
+          ✕
+        </button>
+      </div>
+
+      <div class="mt-6 space-y-5">
+        <!-- Key Causes -->
+        <div class="rounded-2xl bg-[#0b0d10] border border-[#2a3039] p-4">
+          <div class="text-xs font-extrabold text-[#ff5454] tracking-wider mb-2">🔍 주요 원인 분석</div>
+          <ul id="modal-causes" class="space-y-1.5 text-sm text-gray-200 list-disc list-inside"></ul>
+        </div>
+
+        <!-- 3D Swing Checkpoint -->
+        <div class="rounded-2xl bg-[#0b0d10] border border-[#ffce40]/30 p-4">
+          <div class="text-xs font-extrabold text-[#ffce40] tracking-wider mb-1.5">🧭 3D 스윙 체크포인트</div>
+          <p id="modal-checkpoint" class="text-sm text-gray-200 leading-relaxed"></p>
+        </div>
+
+        <!-- Recommended Drill -->
+        <div class="rounded-2xl bg-[#0b0d10] border border-[#50e696]/30 p-4">
+          <div class="text-xs font-extrabold text-[#50e696] tracking-wider mb-1.5">🏌️ 추천 교정 드릴</div>
+          <p id="modal-drill" class="text-sm text-gray-200 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <div class="mt-6 pt-4 border-t border-[#2a3039] flex flex-wrap items-center justify-between gap-3">
+        <button type="button" id="modal-add-drill-btn" class="inline-flex items-center gap-1.5 bg-[#1b2028] hover:bg-[#262d38] border border-[#50e696]/40 text-[#50e696] text-xs font-extrabold px-4 py-2.5 rounded-xl transition-all">
+          + 내 연습 체크리스트에 드릴 담기
+        </button>
+        <button type="button" onclick="closeDetailModal()" class="bg-[#ffce40] hover:bg-[#ffd866] text-[#14181e] font-extrabold text-xs px-5 py-2.5 rounded-xl">
+          확인 완료
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. DATA DEFINITIONS (Korean Golf Lessons)
+    // ==========================================
+    const SYMPTOMS_DATA = [
+      {
+        id: 'slice',
+        emoji: '↗️',
+        title: '슬라이스',
+        shortDesc: '공이 오른쪽으로 크게 휘어요',
+        tag: 'OUT-IN PATH · OPEN FACE',
+        causes: [
+          '다운스윙 시작 시 상체(어깨)가 먼저 덮어 치는 아웃-인(Out-In) 궤도',
+          '임팩트 순간 클럽 페이스가 스윙 경로보다 열려 맞는 현상',
+          '어드레스 시 어깨 라인이 타겟 왼쪽을 향하는 오픈 정렬'
+        ],
+        checkpoint: '3D 정면·측면 뷰에서 백스윙 탑 전환 시 오른쪽 팔꿈치가 몸통 옆구리 쪽으로 먼저 떨어지며 인-아웃(In-Out) 공간이 확보되는지 확인하세요.',
+        drill: '[헤드커버 궤도 드릴] 공 바깥쪽 대각선 10cm 뒤에 헤드커버를 두고, 커버를 건드리지 않으면서 우측 내야수 방향으로 밀어 치는 하프 스윙 20회 반복'
+      },
+      {
+        id: 'hook',
+        emoji: '↩️',
+        title: '훅',
+        shortDesc: '공이 왼쪽으로 급격히 감겨요',
+        tag: 'CLOSED FACE · EXCESS ROLL',
+        causes: [
+          '그립이 지나치게 강한 스트롱 그립으로 잡혀 임팩트 시 페이스가 닫힘',
+          '하체 회전이 멈추면서 손목만 과도하게 뒤집히는 플립(Flip) 동작',
+          '백스윙이 너무 안쪽으로 낮게 빠지는 플랫(Flat) 스윙 플레인'
+        ],
+        checkpoint: '임팩트 직후 팔로스루 구간에서 클럽 헤드가 손보다 먼저 돌아가지 않고, 몸통 회전과 함께 타겟 방향으로 길게 뻗어나가는지 체크하세요.',
+        drill: '[왼손등 타겟 유지 드릴] 임팩트 후 3시 방향까지 왼손등과 클럽 페이스가 정면을 바라보도록 유지하며 펀치샷 느낌으로 끊어 치기'
+      },
+      {
+        id: 'fat',
+        emoji: '⛳',
+        title: '뒤땅',
+        shortDesc: '공 뒤 지면을 먼저 쳐요',
+        tag: 'EARLY RELEASE · WEIGHT BACK',
+        causes: [
+          '다운스윙 시 체중이 오른발에 남아 최저점(Low Point)이 공 뒤에 형성됨',
+          '백스윙 탑에서 손목 코킹이 너무 일찍 풀리는 캐스팅(Casting) 현상',
+          '임팩트 순간 상체가 오른쪽으로 기울어지며 퍼 올리려는 동작'
+        ],
+        checkpoint: '3D 정면 축 기준으로 임팩트 순간 골반과 흉추가 타겟 쪽(왼발)으로 5~8cm 이동해 공 앞쪽 지면에 디봇이 만들어지는지 확인하세요.',
+        drill: '[공 앞 티(Tee) 맞히기 드릴] 공의 5cm 앞쪽에 낮은 티를 꽂고, 공을 치는 동시에 앞쪽 티까지 함께 쓸고 지나가는 연습'
+      },
+      {
+        id: 'thin',
+        emoji: '〰️',
+        title: '탑볼',
+        shortDesc: '공 윗부분을 맞혀 낮게 깔려요',
+        tag: 'EARLY EXTENSION · HEAD UP',
+        causes: [
+          '임팩트 직전 골반이 공 쪽으로 튀어나가며 상체가 일어서는 배치기(얼리 익스텐션)',
+          '공이 맞는 결과를 빨리 보려다 머리와 시선이 일찍 들리는 현상',
+          '팔을 몸쪽으로 당겨 치는 치킨윙(Chicken Wing) 동작으로 스윙 반경 축소'
+        ],
+        checkpoint: '3D 측면 척추각 라인에서 어드레스 때 만든 엉덩이와 상체의 전경각이 임팩트 통과 시점까지 그대로 유지되는지 점검하세요.',
+        drill: '[엉덩이 벽 대고 스윙하기] 연습 시 엉덩이 뒤에 의자나 골프백을 가볍게 대고, 임팩트까지 왼쪽 엉덩이가 뒤로 빠지며 닿아 있도록 회전하기'
+      },
+      {
+        id: 'distance',
+        emoji: '📏',
+        title: '거리 들쭉날쭉',
+        shortDesc: '같은 클럽인데 거리가 달라요',
+        tag: 'TEMPO · DYNAMIC LOFT',
+        causes: [
+          '스윙 때마다 백스윙 크기와 다운스윙 템포(리듬)가 일정하지 않음',
+          '손목 각도 풀림에 따라 임팩트 시 다이나믹 로프트(탄도)가 매번 달라짐',
+          '공의 위치가 셋업 때마다 조금씩 바뀌어 정타(스윗스팟) 적중률 저하'
+        ],
+        checkpoint: '시계바늘 기준 8시·9시·10시 반 스윙 아크의 크기를 일정하게 고정하고, 3:1 비율의 스윙 템포를 유지하는지 확인하세요.',
+        drill: '[클락 시스템 3단계 거리 측정] 웨지·숏아이언으로 9시 스윙 10구 연속 샷 후, 연습 도구의 웨지 거리표에 평균 캐리 기록하기'
+      },
+      {
+        id: 'putter',
+        emoji: '🎯',
+        title: '퍼팅 미스',
+        shortDesc: '방향과 거리감이 불안해요',
+        tag: 'FACE ANGLE · PENDULUM',
+        causes: [
+          '퍼팅 방향의 80% 이상을 결정하는 임팩트 순간 페이스 각도 틀어짐',
+          '손목이나 손가락 힘으로 공을 때려 백스윙과 팔로스루 크기가 불규칙함',
+          '스트로크 도중 머리가 공을 따라 움직이며 시선 흔들림'
+        ],
+        checkpoint: '3D 상단 뷰에서 양쪽 눈이 공 바로 수직 위에 위치하고, 어깨 삼각형이 진자 운동(Pendulum)으로 일정하게 움직이는지 확인하세요.',
+        drill: '[1.5m 게이트 통과 드릴] 공 앞 20cm 지점에 퍼터 헤드 폭보다 약간 넓게 티 2개를 꽂고, 티를 건드리지 않고 직진 통과시키기'
+      }
+    ];
+
+    const CLUBS_DATA = [
+      {
+        id: 'driver',
+        emoji: '🏌️',
+        title: '드라이버',
+        subtitle: '티샷 · 비거리 · 방향성',
+        tag: 'UPWARD BLOW · +3°~5°',
+        causes: [
+          '왼발 뒤꿈치 안쪽 선상에 공을 두고 어퍼블로(상향 타격)로 맞혀야 스핀이 줄고 비거리가 늘어납니다.',
+          '오른쪽 어깨가 살짝 낮아진 상태에서 척추 기울기를 유지해야 탄도가 안정됩니다.'
+        ],
+        checkpoint: '최저점(Low Point)이 공보다 5~10cm 뒤에 형성된 뒤, 클럽 헤드가 올라가는 구간에서 임팩트가 이루어지는지 확인하세요.',
+        drill: '[티 높이 & 1m 타겟 설정] 공의 절반이 드라이버 헤드 위로 올라오게 티를 꽂고, 공 앞 1m 지점의 가상 목표선을 통과시키는 티샷 루틴'
+      },
+      {
+        id: 'wood',
+        emoji: '⛳',
+        title: '우드 · 유틸리티',
+        subtitle: '쓸어 치기 · 안정적 탄도',
+        tag: 'SWEEP IMPACT · SHALLOW',
+        causes: [
+          '드라이버처럼 띄워 치려 하거나 숏아이언처럼 너무 가파르게 찍어 치면 탑볼·뒤땅이 발생합니다.',
+          '공 위치를 중앙보다 공 1~2개 정도 왼쪽에 두고 지면을 길게 쓸어 지나가야 합니다.'
+        ],
+        checkpoint: '임팩트 존에서 클럽 헤드가 지면과 수평에 가깝게 낮고 길게 이동(Shallow Path)하는지 점검하세요.',
+        drill: '[잔디 스치기 빈스윙] 공 없이 잔디 위 가상의 선을 15cm 길이로 부드럽게 스치고 지나가는 연습 스윙 10회 후 샷하기'
+      },
+      {
+        id: 'iron',
+        emoji: '🏌🏻',
+        title: '아이언',
+        subtitle: '다운블로 · 디봇 · 정교한 컨택',
+        tag: 'DOWNWARD BLOW · HAND FIRST',
+        causes: [
+          '아이언은 공을 먼저 맞힌 뒤 공 앞쪽 지면을 스치는 다운블로(Downward Blow)가 핵심입니다.',
+          '임팩트 순간 손목이 클럽 헤드보다 타겟 쪽에 앞서는 핸드 퍼스트(Hand First) 자세가 필요합니다.'
+        ],
+        checkpoint: '정면 3D 뷰에서 어드레스 때의 왼쪽 팔과 샤프트 일직선 구조가 임팩트 순간에도 무너지지 않는지 확인하세요.',
+        drill: '[하프스윙 펀치샷 드릴] 9시 백스윙에서 3시 피니시까지만 스윙하며 공을 눌러 맞히는 감각 익히기'
+      },
+      {
+        id: 'wedge',
+        emoji: '🎯',
+        title: '웨지',
+        subtitle: '거리 조절 · 어프로치 컨트롤',
+        tag: 'DISTANCE CONTROL · SPIN',
+        causes: [
+          '풀스윙보다 8시·9시·10시 반 스윙 크기로 정밀한 캐리 거리를 만드는 클럽입니다.',
+          '체중을 왼발에 60% 정도 미리 실어두고 하체 흔들림 없이 몸통 회전으로 리드합니다.'
+        ],
+        checkpoint: '다운스윙 시 감속(Deceleration)하지 않고 백스윙 크기와 동일한 리듬으로 피니시까지 가속되는지 확인하세요.',
+        drill: '[30m · 50m · 70m 타겟 챌린지] 연습 도구의 나만의 웨지 거리표를 기준으로 목표 거리 ±3m 이내 안착 테스트'
+      },
+      {
+        id: 'putter',
+        emoji: '⚪',
+        title: '퍼팅',
+        subtitle: '셋업 · 진자 스트로크 · 거리감',
+        tag: 'GREEN READING · SPEED',
+        causes: [
+          '롱퍼팅에서는 방향보다 거리감(스피드)이 3퍼트를 줄이는 가장 중요한 요소입니다.',
+          '그립 압력을 10점 만점에 3~4 정도로 가볍게 쥐어야 헤드 무게를 느낄 수 있습니다.'
+        ],
+        checkpoint: '스트로크 후 공이 굴러갈 때까지 고개를 들지 않고 소리로 홀인 여부를 확인하는 습관을 점검하세요.',
+        drill: '[동전 위 공 올려 퍼팅하기] 매트 위 동전 위에 공을 놓고, 스트로크 후 동전이 보일 때까지 1초간 시선 고정하기'
+      },
+      {
+        id: 'basics',
+        emoji: '🧭',
+        title: '스윙 기본 원리',
+        subtitle: '그립 · 셋업 · 체중 이동',
+        tag: 'FUNDAMENTALS · KINEMATIC SEQUENCE',
+        causes: [
+          '모든 스윙 오류의 70%는 그립 압력과 어드레스 정렬(에이밍)에서 시작됩니다.',
+          '다운스윙은 하체(골반) → 몸통(흉추) → 팔 → 클럽 순서의 운동 사슬(Kinematic Sequence)로 이루어집니다.'
+        ],
+        checkpoint: '3D 전신 뷰에서 백스윙 탑 전환 시 하체가 먼저 타겟 방향으로 리드하며 상체와 꼬임(X-Factor)을 만드는지 확인하세요.',
+        drill: '[스텝 체중이동 드릴] 양발을 모으고 어드레스한 뒤, 백스윙 시 왼발을 내딛으며 하체 리드 타이밍 체득하기'
+      }
+    ];
+
+    // ==========================================
+    // 2. RENDER CARDS & MODAL LOGIC
+    // ==========================================
+    let currentModalDrillText = '';
+
+    function renderCards() {
+      const symptomGrid = document.getElementById('symptom-grid');
+      symptomGrid.innerHTML = SYMPTOMS_DATA.map(item => `
+        <button type="button" onclick="openDetailModal('symptom', '${item.id}')" class="group text-left bg-[#14181e] hover:bg-[#191e26] border border-[#2a3039] hover:border-[#ffce40]/60 rounded-2xl p-5 sm:p-6 transition-all duration-200 hover:-translate-y-1 flex flex-col justify-between min-h-[145px]">
+          <div class="flex items-center justify-between w-full">
+            <span class="text-2xl sm:text-3xl">${item.emoji}</span>
+            <span class="text-[11px] font-bold text-[#9ca6b3] group-hover:text-[#ffce40] transition-colors">상세 보기 ↗</span>
+          </div>
+          <div class="mt-4">
+            <div class="text-lg font-black text-white group-hover:text-[#ffce40] transition-colors">${item.title}</div>
+            <div class="text-xs sm:text-sm text-[#9ca6b3] mt-0.5">${item.shortDesc}</div>
+          </div>
+        </button>
+      `).join('');
+
+      const clubGrid = document.getElementById('club-grid');
+      clubGrid.innerHTML = CLUBS_DATA.map(club => `
+        <button type="button" onclick="openDetailModal('club', '${club.id}')" class="group text-left bg-[#14181e] hover:bg-[#191e26] border border-[#2a3039] hover:border-[#ffce40]/60 rounded-2xl overflow-hidden transition-all duration-200 hover:-translate-y-1">
+          <div class="h-24 bg-gradient-to-br from-[#262d38] to-[#151920] flex items-center justify-center text-4xl group-hover:scale-105 transition-transform">
+            ${club.emoji}
+          </div>
+          <div class="p-5">
+            <div class="flex items-center justify-between">
+              <strong class="text-base sm:text-lg font-black text-white group-hover:text-[#ffce40] transition-colors">${club.title}</strong>
+              <span class="text-xs text-[#9ca6b3] group-hover:text-[#ffce40]">가이드 ↗</span>
+            </div>
+            <p class="text-xs text-[#9ca6b3] mt-1">${club.subtitle}</p>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function openDetailModal(type, id) {
+      const source = type === 'symptom' ? SYMPTOMS_DATA : CLUBS_DATA;
+      const item = source.find(x => x.id === id);
+      if (!item) return;
+
+      document.getElementById('modal-badge').textContent = `${type === 'symptom' ? 'SYMPTOM CLINIC' : 'CLUB GUIDE'} · ${item.tag}`;
+      document.getElementById('modal-title').textContent = `${item.emoji} ${item.title}`;
+      document.getElementById('modal-subtitle').textContent = type === 'symptom' ? item.shortDesc : item.subtitle;
+
+      document.getElementById('modal-causes').innerHTML = item.causes.map(c => `<li>${c}</li>`).join('');
+      document.getElementById('modal-checkpoint').textContent = item.checkpoint;
+      document.getElementById('modal-drill').textContent = item.drill;
+
+      currentModalDrillText = `[${item.title}] ${item.drill}`;
+      const addBtn = document.getElementById('modal-add-drill-btn');
+      addBtn.onclick = () => {
+        pushDrillToChecklist(currentModalDrillText);
+        closeDetailModal();
+      };
+
+      const modal = document.getElementById('detail-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById('detail-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target.id === 'detail-modal') {
+        closeDetailModal();
+      }
+    }
+
+    // ==========================================
+    // 2B. BALL FLIGHT DATA (#flight-data) DASHBOARD
+    // ==========================================
+    const FD_LEVELS = [
+      {
+        id: 'male_pro',
+        pillText: '남자 투어 프로 · PGA 투어 평균',
+        badgeText: '남자 투어 프로',
+        shortLabel: '남자 프로',
+        subtitleText: 'PGA 투어 평균'
+      },
+      {
+        id: 'female_pro',
+        pillText: '여자 투어 프로 · LPGA 투어 평균',
+        badgeText: '여자 투어 프로',
+        shortLabel: '여자 프로',
+        subtitleText: 'LPGA 투어 평균'
+      },
+      {
+        id: 'male_low_hc',
+        pillText: '남자 상급 아마추어 · 싱글 핸디캡 (핸디 0~9)',
+        badgeText: '남자 상급 아마추어',
+        shortLabel: '상급 아마',
+        subtitleText: '싱글 핸디캡 (핸디 0~9)'
+      },
+      {
+        id: 'male_avg',
+        pillText: '남자 평균 아마추어 · 보기 플레이어 (핸디 15~20)',
+        badgeText: '남자 평균 아마추어',
+        shortLabel: '평균 아마',
+        subtitleText: '보기 플레이어 (핸디 15~20)'
+      },
+      {
+        id: 'female_avg',
+        pillText: '여자 평균 아마추어 · 여성 아마추어 (핸디 20~30)',
+        badgeText: '여자 평균 아마추어',
+        shortLabel: '여성 아마',
+        subtitleText: '여성 아마추어 (핸디 20~30)'
+      }
+    ];
+
+    const FD_CLUBS = [
+      '드라이버',
+      '3번 우드',
+      '유틸리티',
+      '4번 아이언',
+      '5번 아이언',
+      '6번 아이언',
+      '7번 아이언',
+      '8번 아이언',
+      '9번 아이언',
+      '피칭 웨지'
+    ];
+
+    const FD_DATA = {
+      male_pro: {
+        '드라이버':  { headSpeed: 50.5, ballSpeed: 74.7, smash: 1.48, launchAngle: 10.9, backspin: 2520, apex: 32, landingAngle: 39, carry: 251 },
+        '3번 우드':   { headSpeed: 47.2, ballSpeed: 69.4, smash: 1.47, launchAngle: 10.2, backspin: 3550, apex: 29, landingAngle: 44, carry: 222 },
+        '유틸리티':  { headSpeed: 45.0, ballSpeed: 65.3, smash: 1.45, launchAngle: 11.4, backspin: 4050, apex: 28, landingAngle: 46, carry: 204 },
+        '4번 아이언': { headSpeed: 42.6, ballSpeed: 60.5, smash: 1.42, launchAngle: 12.3, backspin: 4550, apex: 26, landingAngle: 46, carry: 184 },
+        '5번 아이언': { headSpeed: 41.6, ballSpeed: 58.2, smash: 1.40, launchAngle: 13.4, backspin: 5050, apex: 27, landingAngle: 48, carry: 175 },
+        '6번 아이언': { headSpeed: 40.5, ballSpeed: 55.9, smash: 1.38, launchAngle: 14.8, backspin: 5650, apex: 28, landingAngle: 49, carry: 165 },
+        '7번 아이언': { headSpeed: 39.3, ballSpeed: 53.4, smash: 1.36, launchAngle: 16.3, backspin: 6250, apex: 28, landingAngle: 50, carry: 155 },
+        '8번 아이언': { headSpeed: 38.0, ballSpeed: 50.5, smash: 1.33, launchAngle: 18.1, backspin: 6900, apex: 28, landingAngle: 51, carry: 144 },
+        '9번 아이언': { headSpeed: 36.7, ballSpeed: 47.3, smash: 1.29, launchAngle: 20.4, backspin: 7600, apex: 27, landingAngle: 52, carry: 133 },
+        '피칭 웨지': { headSpeed: 35.3, ballSpeed: 44.1, smash: 1.25, launchAngle: 24.2, backspin: 8400, apex: 27, landingAngle: 53, carry: 122 }
+      },
+      female_pro: {
+        '드라이버':  { headSpeed: 42.0, ballSpeed: 61.3, smash: 1.46, launchAngle: 12.8, backspin: 2750, apex: 26, landingAngle: 40, carry: 199 },
+        '3번 우드':   { headSpeed: 39.2, ballSpeed: 56.8, smash: 1.45, launchAngle: 11.8, backspin: 3750, apex: 23, landingAngle: 44, carry: 174 },
+        '유틸리티':  { headSpeed: 37.4, ballSpeed: 53.5, smash: 1.43, launchAngle: 13.0, backspin: 4200, apex: 23, landingAngle: 45, carry: 159 },
+        '4번 아이언': { headSpeed: 35.6, ballSpeed: 49.5, smash: 1.39, launchAngle: 14.0, backspin: 4700, apex: 21, landingAngle: 45, carry: 143 },
+        '5번 아이언': { headSpeed: 34.8, ballSpeed: 47.7, smash: 1.37, launchAngle: 15.2, backspin: 5200, apex: 22, landingAngle: 47, carry: 136 },
+        '6번 아이언': { headSpeed: 33.9, ballSpeed: 45.8, smash: 1.35, launchAngle: 16.6, backspin: 5800, apex: 22, landingAngle: 48, carry: 128 },
+        '7번 아이언': { headSpeed: 33.0, ballSpeed: 43.9, smash: 1.33, launchAngle: 18.2, backspin: 6400, apex: 22, landingAngle: 49, carry: 120 },
+        '8번 아이언': { headSpeed: 32.0, ballSpeed: 41.6, smash: 1.30, launchAngle: 20.0, backspin: 7050, apex: 22, landingAngle: 50, carry: 111 },
+        '9번 아이언': { headSpeed: 31.0, ballSpeed: 39.1, smash: 1.26, launchAngle: 22.3, backspin: 7750, apex: 21, landingAngle: 51, carry: 102 },
+        '피칭 웨지': { headSpeed: 29.9, ballSpeed: 36.5, smash: 1.22, launchAngle: 25.8, backspin: 8450, apex: 21, landingAngle: 52, carry: 93 }
+      },
+      male_low_hc: {
+        '드라이버':  { headSpeed: 46.2, ballSpeed: 67.5, smash: 1.46, launchAngle: 11.6, backspin: 2780, apex: 29, landingAngle: 37, carry: 229 },
+        '3번 우드':   { headSpeed: 43.1, ballSpeed: 62.5, smash: 1.45, launchAngle: 10.9, backspin: 3850, apex: 25, landingAngle: 41, carry: 200 },
+        '유틸리티':  { headSpeed: 41.2, ballSpeed: 58.9, smash: 1.43, launchAngle: 12.0, backspin: 4300, apex: 25, landingAngle: 43, carry: 183 },
+        '4번 아이언': { headSpeed: 39.2, ballSpeed: 54.5, smash: 1.39, launchAngle: 13.0, backspin: 4800, apex: 23, landingAngle: 43, carry: 165 },
+        '5번 아이언': { headSpeed: 38.4, ballSpeed: 52.6, smash: 1.37, launchAngle: 14.0, backspin: 5250, apex: 24, landingAngle: 45, carry: 158 },
+        '6번 아이언': { headSpeed: 37.4, ballSpeed: 50.5, smash: 1.35, launchAngle: 15.5, backspin: 5850, apex: 24, landingAngle: 46, carry: 150 },
+        '7번 아이언': { headSpeed: 36.4, ballSpeed: 48.4, smash: 1.33, launchAngle: 17.0, backspin: 6450, apex: 24, landingAngle: 47, carry: 140 },
+        '8번 아이언': { headSpeed: 35.4, ballSpeed: 46.0, smash: 1.30, launchAngle: 19.0, backspin: 7050, apex: 24, landingAngle: 48, carry: 130 },
+        '9번 아이언': { headSpeed: 34.3, ballSpeed: 43.3, smash: 1.26, launchAngle: 21.2, backspin: 7750, apex: 23, landingAngle: 49, carry: 120 },
+        '피칭 웨지': { headSpeed: 33.2, ballSpeed: 40.5, smash: 1.22, launchAngle: 24.8, backspin: 8450, apex: 23, landingAngle: 50, carry: 110 }
+      },
+      male_avg: {
+        '드라이버':  { headSpeed: 41.6, ballSpeed: 59.0, smash: 1.42, launchAngle: 12.5, backspin: 3200, apex: 22, landingAngle: 34, carry: 196 },
+        '3번 우드':   { headSpeed: 39.3, ballSpeed: 55.4, smash: 1.41, launchAngle: 11.5, backspin: 4200, apex: 20, landingAngle: 38, carry: 174 },
+        '유틸리티':  { headSpeed: 38.0, ballSpeed: 52.8, smash: 1.39, launchAngle: 12.5, backspin: 4600, apex: 20, landingAngle: 40, carry: 160 },
+        '4번 아이언': { headSpeed: 36.7, ballSpeed: 49.6, smash: 1.35, launchAngle: 13.5, backspin: 5000, apex: 18, landingAngle: 39, carry: 144 },
+        '5번 아이언': { headSpeed: 36.2, ballSpeed: 48.3, smash: 1.33, launchAngle: 14.5, backspin: 5400, apex: 19, landingAngle: 41, carry: 139 },
+        '6번 아이언': { headSpeed: 35.3, ballSpeed: 46.5, smash: 1.31, launchAngle: 16.0, backspin: 6000, apex: 20, landingAngle: 42, carry: 133 },
+        '7번 아이언': { headSpeed: 34.4, ballSpeed: 44.3, smash: 1.29, launchAngle: 17.5, backspin: 6600, apex: 20, landingAngle: 43, carry: 123 },
+        '8번 아이언': { headSpeed: 33.5, ballSpeed: 42.0, smash: 1.26, launchAngle: 19.5, backspin: 7200, apex: 20, landingAngle: 44, carry: 114 },
+        '9번 아이언': { headSpeed: 32.6, ballSpeed: 39.8, smash: 1.22, launchAngle: 22.0, backspin: 7900, apex: 20, landingAngle: 45, carry: 105 },
+        '피칭 웨지': { headSpeed: 31.7, ballSpeed: 37.1, smash: 1.17, launchAngle: 25.5, backspin: 8500, apex: 20, landingAngle: 46, carry: 95 }
+      },
+      female_avg: {
+        '드라이버':  { headSpeed: 33.5, ballSpeed: 46.2, smash: 1.38, launchAngle: 14.2, backspin: 3450, apex: 18, landingAngle: 33, carry: 137 },
+        '3번 우드':   { headSpeed: 31.6, ballSpeed: 43.3, smash: 1.37, launchAngle: 13.4, backspin: 4300, apex: 16, landingAngle: 36, carry: 118 },
+        '유틸리티':  { headSpeed: 30.4, ballSpeed: 41.0, smash: 1.35, launchAngle: 14.6, backspin: 4700, apex: 16, landingAngle: 38, carry: 108 },
+        '4번 아이언': { headSpeed: 29.2, ballSpeed: 38.3, smash: 1.31, launchAngle: 15.8, backspin: 5100, apex: 15, landingAngle: 38, carry: 96 },
+        '5번 아이언': { headSpeed: 28.6, ballSpeed: 37.2, smash: 1.30, launchAngle: 16.8, backspin: 5500, apex: 15, landingAngle: 39, carry: 92 },
+        '6번 아이언': { headSpeed: 27.9, ballSpeed: 35.7, smash: 1.28, launchAngle: 18.2, backspin: 6050, apex: 16, landingAngle: 40, carry: 87 },
+        '7번 아이언': { headSpeed: 27.1, ballSpeed: 34.1, smash: 1.26, launchAngle: 19.6, backspin: 6650, apex: 16, landingAngle: 41, carry: 80 },
+        '8번 아이언': { headSpeed: 26.3, ballSpeed: 32.3, smash: 1.23, launchAngle: 21.5, backspin: 7200, apex: 16, landingAngle: 42, carry: 73 },
+        '9번 아이언': { headSpeed: 25.5, ballSpeed: 30.3, smash: 1.19, launchAngle: 23.8, backspin: 7850, apex: 15, landingAngle: 43, carry: 66 },
+        '피칭 웨지': { headSpeed: 24.6, ballSpeed: 28.0, smash: 1.14, launchAngle: 27.0, backspin: 8450, apex: 15, landingAngle: 44, carry: 59 }
+      }
+    };
+
+    const fdState = {
+      levelId: 'male_avg',
+      club: '드라이버',
+      unitSystem: 'metric' // 'metric' -> m/s · m | 'imperial' -> mph · yd
+    };
+
+    const FD_MPS_TO_MPH = 2.23693629;
+    const FD_M_TO_YD = 1.0936133;
+
+    function getFdSpeedUnit() {
+      return fdState.unitSystem === 'metric' ? 'm/s' : 'mph';
+    }
+
+    function getFdDistUnit() {
+      return fdState.unitSystem === 'metric' ? 'm' : 'yd';
+    }
+
+    function convertFdSpeed(mps) {
+      return fdState.unitSystem === 'metric' ? mps : mps * FD_MPS_TO_MPH;
+    }
+
+    function convertFdDist(meters) {
+      return fdState.unitSystem === 'metric' ? meters : meters * FD_M_TO_YD;
+    }
+
+    function formatFdSpeed(mps) {
+      return convertFdSpeed(mps).toFixed(1);
+    }
+
+    function formatFdDistInt(meters) {
+      return Math.round(convertFdDist(meters)).toLocaleString('ko-KR');
+    }
+
+    function buildFdLevelTip(levelId, club) {
+      if (levelId === 'male_avg' && club === '드라이버') {
+        return '드라이버 스매쉬팩터가 1.42 전후로 정타가 적고, 스핀이 3,000rpm 이상으로 많아 공이 뜨기만 하고 거리가 손해를 봅니다. 헤드스피드보다 정타율을 먼저 올리면 10~20m가 늘어납니다.';
+      }
+
+      const clubHint =
+        club === '드라이버'
+          ? '티 높이와 어드레스 정렬을 점검해 스윗스팟 타격과 적정 발사각·스핀 균형을 맞추는 것이 핵심입니다.'
+          : club === '3번 우드' || club === '유틸리티'
+          ? '찍어 치기보다 지면을 낮고 길게 스치며 지나가는 궤도와 일정한 템포가 안정적인 탄도를 만듭니다.'
+          : club === '피칭 웨지'
+          ? '풀스윙 욕심보다 스윙 크기(8시·9시·10시 반)와 높은 낙하각을 활용한 그린 공략 정확도가 중요합니다.'
+          : '공 앞쪽 지면을 스치는 다운블로 컨택과 일정한 스윙 아크로 클럽별 캐리 간격을 지키는 것이 유리합니다.';
+
+      const levelSummary = {
+        male_pro: 'PGA 투어 프로는 높은 스매쉬팩터와 일관된 궤도로 높은 최고점과 충분한 낙하각을 만들어 그린 위에서 공을 세웁니다.',
+        female_pro: 'LPGA 투어 프로는 효율적인 스피드 전달과 매끄러운 릴리즈로 클럽별 탄도와 캐리 간격을 정교하게 유지합니다.',
+        male_low_hc: '싱글 핸디캡 골퍼는 정타율과 스윙 템포가 안정적이어서 스핀·발사각 편차만 줄여도 스코어 기복을 크게 낮출 수 있습니다.',
+        male_avg: '보기 플레이어 구간에서는 임팩트 로프트 변화와 타점 편차가 잦아, 스피드 증가보다 센터 타격과 리듬 고정이 우선입니다.',
+        female_avg: '여성 아마추어는 최고점과 캐리가 낮은 편이므로 무리한 힘주기보다 클럽별 적정 발사각과 부드러운 가속이 유리합니다.'
+      }[levelId];
+
+      return `${levelSummary} ${clubHint}`;
+    }
+
+    function setFlightUnitSystem(system) {
+      if (fdState.unitSystem === system) return;
+      fdState.unitSystem = system;
+      document.getElementById('btn-unit-metric').classList.toggle('is-active', system === 'metric');
+      document.getElementById('btn-unit-imperial').classList.toggle('is-active', system === 'imperial');
+      renderFlightAll();
+    }
+
+    function selectFlightLevel(levelId) {
+      if (fdState.levelId === levelId) return;
+      fdState.levelId = levelId;
+      renderFlightFilterPills();
+      renderFlightAll();
+    }
+
+    function selectFlightClub(clubName, scrollToSummary = false) {
+      fdState.club = clubName;
+      renderFlightFilterPills();
+      renderFlightAll();
+      if (scrollToSummary) {
+        const heading = document.getElementById('fd-summary-club-title');
+        if (heading) {
+          heading.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+    }
+
+    function renderFlightFilterPills() {
+      const levelContainer = document.getElementById('fd-level-pills');
+      levelContainer.innerHTML = FD_LEVELS.map(lvl => {
+        const active = lvl.id === fdState.levelId ? ' is-active' : '';
+        return `<button type="button" class="fd-pill-btn fd-level-pill${active}" onclick="selectFlightLevel('${lvl.id}')">${lvl.pillText}</button>`;
+      }).join('');
+
+      const clubContainer = document.getElementById('fd-club-pills');
+      clubContainer.innerHTML = FD_CLUBS.map(clubName => {
+        const active = clubName === fdState.club ? ' is-active' : '';
+        return `<button type="button" class="fd-pill-btn fd-club-pill${active}" onclick="selectFlightClub('${clubName}')">${clubName}</button>`;
+      }).join('');
+    }
+
+    function renderFlightSummaryCard() {
+      const level = FD_LEVELS.find(l => l.id === fdState.levelId);
+      const metrics = FD_DATA[fdState.levelId][fdState.club];
+      const proCarryMeters = FD_DATA.male_pro[fdState.club].carry;
+      const distUnit = getFdDistUnit();
+      const speedUnit = getFdSpeedUnit();
+
+      document.getElementById('fd-summary-level-badge').textContent = level.badgeText;
+      document.getElementById('fd-summary-club-title').textContent = fdState.club;
+      document.getElementById('fd-summary-level-subtitle').textContent = level.subtitleText;
+
+      document.getElementById('fd-summary-carry-value').textContent = formatFdDistInt(metrics.carry);
+      document.getElementById('fd-summary-carry-unit').textContent = distUnit;
+
+      const pctOfPro = Math.round((metrics.carry / proCarryMeters) * 100);
+      const diffMeters = proCarryMeters - metrics.carry;
+      const diffDisp = Math.round(convertFdDist(Math.abs(diffMeters))).toLocaleString('ko-KR');
+
+      let compareMsg = '';
+      if (fdState.levelId === 'male_pro') {
+        compareMsg = '남자 투어 프로 기준 · 프로 대비 100%';
+      } else if (diffMeters > 0) {
+        compareMsg = `남자 투어 프로보다 ${diffDisp}${distUnit} 짧음 · 프로 대비 ${pctOfPro}%`;
+      } else if (diffMeters < 0) {
+        compareMsg = `남자 투어 프로보다 ${diffDisp}${distUnit} 김 · 프로 대비 ${pctOfPro}%`;
+      } else {
+        compareMsg = `남자 투어 프로와 동일 · 프로 대비 ${pctOfPro}%`;
+      }
+      document.getElementById('fd-summary-carry-compare').textContent = compareMsg;
+
+      document.getElementById('fd-summary-hs-value').textContent = formatFdSpeed(metrics.headSpeed);
+      document.getElementById('fd-summary-hs-unit').textContent = speedUnit;
+
+      document.getElementById('fd-summary-bs-value').textContent = formatFdSpeed(metrics.ballSpeed);
+      document.getElementById('fd-summary-bs-unit').textContent = speedUnit;
+
+      document.getElementById('fd-summary-smash-value').textContent = metrics.smash.toFixed(2);
+      document.getElementById('fd-summary-launch-value').textContent = `${metrics.launchAngle.toFixed(1)}°`;
+      document.getElementById('fd-summary-spin-value').textContent = `${metrics.backspin.toLocaleString('ko-KR')} rpm`;
+      document.getElementById('fd-summary-apex-value').textContent = `${formatFdDistInt(metrics.apex)} ${distUnit}`;
+      document.getElementById('fd-summary-land-value').textContent = `${Math.round(metrics.landingAngle)}°`;
+      document.getElementById('fd-summary-level-tip').textContent = buildFdLevelTip(fdState.levelId, fdState.club);
+    }
+
+    function renderFlightTrajectoryChart() {
+      document.getElementById('fd-trajectory-title').textContent = `레벨별 탄도 궤적 비교 · ${fdState.club}`;
+
+      const svg = document.getElementById('fd-trajectory-svg');
+      const tooltip = document.getElementById('flight-tooltip');
+      const tooltipTitle = document.getElementById('tooltip-title');
+      const tooltipBody = document.getElementById('tooltip-body');
+
+      const svgWidth = 700;
+      const svgHeight = 264;
+      const padLeft = 44;
+      const padRight = 24;
+      const padTop = 34;
+      const padBottom = 34;
+      const plotWidth = svgWidth - padLeft - padRight;
+      const plotHeight = svgHeight - padTop - padBottom;
+      const baselineY = padTop + plotHeight;
+
+      const distUnit = getFdDistUnit();
+      const VERTICAL_BOOST = 3;
+
+      const items = FD_LEVELS.map(lvl => {
+        const d = FD_DATA[lvl.id][fdState.club];
+        return {
+          levelId: lvl.id,
+          badgeText: lvl.badgeText,
+          shortLabel: lvl.shortLabel,
+          carryVal: convertFdDist(d.carry),
+          apexVal: convertFdDist(d.apex),
+          launchAngle: d.launchAngle,
+          backspin: d.backspin
+        };
+      });
+
+      const maxCarryAxis = Math.max(...items.map(it => it.carryVal)) * 1.06;
+      const maxHeightAxis = Math.max(...items.map(it => it.apexVal * VERTICAL_BOOST)) * 1.18;
+
+      const toX = (distVal) => padLeft + (distVal / maxCarryAxis) * plotWidth;
+      const toY = (boostedHeightVal) => baselineY - (boostedHeightVal / maxHeightAxis) * plotHeight;
+
+      function sampleCurve(carryVal, boostedApexVal) {
+        const steps = 48;
+        const pts = [];
+        const rawWeights = [];
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          rawWeights.push(4 * t * (1 - t) * (0.86 + 0.26 * t));
+        }
+        const maxW = Math.max(...rawWeights) || 1;
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const xDist = t * carryVal;
+          const hBoosted = boostedApexVal * (rawWeights[i] / maxW);
+          pts.push({ x: toX(xDist), y: toY(hBoosted) });
+        }
+        return pts;
+      }
+
+      function ptsToPath(pts) {
+        return pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+      }
+
+      const rawStep = maxCarryAxis / 5;
+      const mag = Math.pow(10, Math.floor(Math.log10(rawStep || 1)));
+      const norm = rawStep / mag;
+      const tickStep = norm <= 1.5 ? mag : norm <= 3 ? 2 * mag : norm <= 7 ? 5 * mag : 10 * mag;
+
+      const parts = [];
+      for (let r = 0; r <= 3; r++) {
+        const gy = padTop + (plotHeight / 3) * r;
+        const dash = r < 3 ? ' stroke-dasharray="3 3"' : '';
+        parts.push(`<line x1="${padLeft}" y1="${gy.toFixed(1)}" x2="${svgWidth - padRight}" y2="${gy.toFixed(1)}" stroke="#1e293b" stroke-width="1"${dash} />`);
+      }
+
+      for (let dTick = 0; dTick <= maxCarryAxis; dTick += tickStep) {
+        const tx = toX(dTick);
+        if (tx > svgWidth - padRight + 2) break;
+        const tickLabel = dTick === 0 ? `${distUnit} 0` : `${Math.round(dTick).toLocaleString('ko-KR')}`;
+        const anchor = dTick === 0 ? 'start' : 'middle';
+        parts.push(`<line x1="${tx.toFixed(1)}" y1="${baselineY}" x2="${tx.toFixed(1)}" y2="${baselineY + 5}" stroke="#334155" stroke-width="1" />`);
+        parts.push(`<text x="${tx.toFixed(1)}" y="${baselineY + 19}" fill="#94a3b8" font-size="11" font-weight="600" text-anchor="${anchor}" class="fd-tabular">${tickLabel}</text>`);
+      }
+
+      const otherItems = items.filter(it => it.levelId !== fdState.levelId);
+      const selectedItem = items.find(it => it.levelId === fdState.levelId);
+
+      otherItems.forEach(it => {
+        const pts = sampleCurve(it.carryVal, it.apexVal * VERTICAL_BOOST);
+        const pathD = ptsToPath(pts);
+        const endPt = pts[pts.length - 1];
+        parts.push(`
+          <g class="fd-curve-group" data-level-id="${it.levelId}" style="cursor: pointer;">
+            <path d="${pathD}" fill="none" stroke="transparent" stroke-width="14" stroke-linecap="round" />
+            <path class="fd-curve-stroke" d="${pathD}" fill="none" stroke="#64748b" stroke-opacity="0.45" stroke-width="1.6" stroke-linecap="round" />
+            <circle cx="${endPt.x.toFixed(1)}" cy="${endPt.y.toFixed(1)}" r="2.8" fill="#64748b" fill-opacity="0.7" />
+          </g>
+        `);
+      });
+
+      const activePts = sampleCurve(selectedItem.carryVal, selectedItem.apexVal * VERTICAL_BOOST);
+      const activePathD = ptsToPath(activePts);
+      const activeEnd = activePts[activePts.length - 1];
+
+      let peakPoint = activePts[0];
+      activePts.forEach(p => {
+        if (p.y < peakPoint.y) peakPoint = p;
+      });
+
+      const apexLabelNum = Math.round(selectedItem.apexVal);
+      const badgeText = `${selectedItem.shortLabel} · 최고점 ${apexLabelNum}${distUnit}`;
+      const badgeW = Math.max(112, badgeText.length * 7.5 + 20);
+      const badgeH = 22;
+      const badgeX = Math.min(
+        Math.max(padLeft + 4, peakPoint.x - badgeW / 2),
+        svgWidth - padRight - badgeW - 4
+      );
+      const badgeY = Math.max(4, peakPoint.y - 34);
+
+      parts.push(`
+        <g class="fd-curve-group" data-level-id="${selectedItem.levelId}" style="cursor: pointer;">
+          <line
+            x1="${peakPoint.x.toFixed(1)}"
+            y1="${peakPoint.y.toFixed(1)}"
+            x2="${peakPoint.x.toFixed(1)}"
+            y2="${baselineY.toFixed(1)}"
+            stroke="#38bdf8"
+            stroke-opacity="0.55"
+            stroke-width="1.2"
+            stroke-dasharray="3 3"
+          />
+          <path d="${activePathD}" fill="none" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="6.5" stroke-linecap="round" />
+          <path d="${activePathD}" fill="none" stroke="#38bdf8" stroke-width="2.8" stroke-linecap="round" />
+          <circle cx="${peakPoint.x.toFixed(1)}" cy="${peakPoint.y.toFixed(1)}" r="4.5" fill="#38bdf8" stroke="#090d16" stroke-width="1.8" />
+          <circle cx="${activeEnd.x.toFixed(1)}" cy="${activeEnd.y.toFixed(1)}" r="4" fill="#38bdf8" stroke="#090d16" stroke-width="1.6" />
+          <rect
+            x="${badgeX.toFixed(1)}"
+            y="${badgeY.toFixed(1)}"
+            width="${badgeW.toFixed(1)}"
+            height="${badgeH}"
+            rx="6"
+            fill="#090d16"
+            fill-opacity="0.94"
+            stroke="#38bdf8"
+            stroke-width="1.2"
+          />
+          <text
+            x="${(badgeX + badgeW / 2).toFixed(1)}"
+            y="${(badgeY + 14.5).toFixed(1)}"
+            fill="#e0f2fe"
+            font-size="10.5"
+            font-weight="700"
+            text-anchor="middle"
+            class="fd-tabular"
+          >${badgeText}</text>
+        </g>
+      `);
+
+      svg.innerHTML = parts.join('');
+
+      const itemMap = Object.fromEntries(items.map(it => [it.levelId, it]));
+
+      function showCurveTooltip(levelId, clientX, clientY) {
+        const info = itemMap[levelId];
+        if (!info) return;
+        tooltipTitle.textContent = `${info.badgeText}`;
+        tooltipBody.textContent = `캐리 ${Math.round(info.carryVal).toLocaleString('ko-KR')}${distUnit} · 최고점 ${Math.round(info.apexVal)}${distUnit}`;
+        tooltip.hidden = false;
+
+        const pad = 12;
+        const tipRect = tooltip.getBoundingClientRect();
+        const w = tipRect.width || 210;
+        const h = tipRect.height || 48;
+        const left = Math.min(window.innerWidth - w - pad, Math.max(pad, clientX + 14));
+        const top = Math.min(window.innerHeight - h - pad, Math.max(pad, clientY - h - 10));
+
+        tooltip.style.left = `${left}px`;
+        tooltip.style.top = `${top}px`;
+      }
+
+      function hideCurveTooltip() {
+        tooltip.hidden = true;
+      }
+
+      svg.querySelectorAll('.fd-curve-group').forEach(group => {
+        const lid = group.getAttribute('data-level-id');
+        const strokeEl = group.querySelector('.fd-curve-stroke');
+
+        group.addEventListener('pointerenter', (e) => {
+          if (strokeEl) {
+            strokeEl.setAttribute('stroke', '#e2e8f0');
+            strokeEl.setAttribute('stroke-opacity', '0.95');
+            strokeEl.setAttribute('stroke-width', '2.4');
+          }
+          showCurveTooltip(lid, e.clientX, e.clientY);
+        });
+
+        group.addEventListener('pointermove', (e) => {
+          showCurveTooltip(lid, e.clientX, e.clientY);
+        });
+
+        group.addEventListener('pointerleave', () => {
+          if (strokeEl) {
+            strokeEl.setAttribute('stroke', '#64748b');
+            strokeEl.setAttribute('stroke-opacity', '0.45');
+            strokeEl.setAttribute('stroke-width', '1.6');
+          }
+          hideCurveTooltip();
+        });
+      });
+    }
+
+    function extractFdMetricForBar(raw, metricKey) {
+      const distUnit = getFdDistUnit();
+      const speedUnit = getFdSpeedUnit();
+
+      switch (metricKey) {
+        case 'carry':
+          return {
+            numeric: convertFdDist(raw.carry),
+            formatted: `${Math.round(convertFdDist(raw.carry)).toLocaleString('ko-KR')}${distUnit}`
+          };
+        case 'headSpeed':
+          return {
+            numeric: convertFdSpeed(raw.headSpeed),
+            formatted: `${convertFdSpeed(raw.headSpeed).toFixed(1)} ${speedUnit}`
+          };
+        case 'ballSpeed':
+          return {
+            numeric: convertFdSpeed(raw.ballSpeed),
+            formatted: `${convertFdSpeed(raw.ballSpeed).toFixed(1)} ${speedUnit}`
+          };
+        case 'apex':
+          return {
+            numeric: convertFdDist(raw.apex),
+            formatted: `${Math.round(convertFdDist(raw.apex)).toLocaleString('ko-KR')}${distUnit}`
+          };
+        case 'backspin':
+          return {
+            numeric: raw.backspin,
+            formatted: `${raw.backspin.toLocaleString('ko-KR')} rpm`
+          };
+        default:
+          return { numeric: 0, formatted: '-' };
+      }
+    }
+
+    function renderFlightComparisonBars() {
+      const metricKey = document.getElementById('fd-comparison-metric-select').value;
+      document.getElementById('fd-comparison-title').textContent = `레벨별 비교 · ${fdState.club}`;
+
+      const barItems = FD_LEVELS.map(lvl => {
+        const raw = FD_DATA[lvl.id][fdState.club];
+        const m = extractFdMetricForBar(raw, metricKey);
+        return {
+          levelId: lvl.id,
+          label: lvl.badgeText,
+          numeric: m.numeric,
+          formatted: m.formatted,
+          isSelected: lvl.id === fdState.levelId
+        };
+      });
+
+      const maxVal = Math.max(...barItems.map(b => b.numeric)) || 1;
+      const container = document.getElementById('fd-comparison-bars');
+
+      container.innerHTML = barItems.map(item => {
+        const pct = Math.max(4, Math.min(100, (item.numeric / maxVal) * 100));
+        return `
+          <div class="fd-bar-row">
+            <div class="text-xs truncate ${item.isSelected ? 'text-white font-extrabold' : 'text-slate-300 font-medium'}" title="${item.label}">${item.label}</div>
+            <div class="fd-bar-track">
+              <div class="fd-bar-fill${item.isSelected ? ' is-selected' : ''}" style="width: ${pct.toFixed(1)}%;"></div>
+            </div>
+            <div class="text-xs sm:text-[13px] text-right whitespace-nowrap ${item.isSelected ? 'text-[#38bdf8] font-extrabold' : 'text-slate-300 font-bold'}">${item.formatted}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderFlightFullTable() {
+      const level = FD_LEVELS.find(l => l.id === fdState.levelId);
+      const speedUnit = getFdSpeedUnit();
+      const distUnit = getFdDistUnit();
+
+      document.getElementById('fd-full-table-title').textContent = `${level.badgeText} 전체 클럽 데이터`;
+
+      document.getElementById('fd-full-table-head').innerHTML = `
+        <th>클럽</th>
+        <th>헤드스피드 (${speedUnit})</th>
+        <th>볼스피드 (${speedUnit})</th>
+        <th>스매시</th>
+        <th>발사각</th>
+        <th>백스핀 (rpm)</th>
+        <th>최고점 (${distUnit})</th>
+        <th>낙하각</th>
+        <th class="col-num-right">캐리 (${distUnit})</th>
+      `;
+
+      const clubRows = FD_DATA[fdState.levelId];
+      const tbody = document.getElementById('fd-full-table-body');
+
+      tbody.innerHTML = FD_CLUBS.map(clubName => {
+        const d = clubRows[clubName];
+        const isSelected = clubName === fdState.club;
+        const rowCls = isSelected ? ' class="is-selected"' : '';
+        return `
+          <tr${rowCls} onclick="selectFlightClub('${clubName}', true)">
+            <td class="cell-club">${clubName}</td>
+            <td>${formatFdSpeed(d.headSpeed)}</td>
+            <td>${formatFdSpeed(d.ballSpeed)}</td>
+            <td>${d.smash.toFixed(2)}</td>
+            <td>${d.launchAngle.toFixed(1)}°</td>
+            <td>${d.backspin.toLocaleString('ko-KR')}</td>
+            <td>${Math.round(convertFdDist(d.apex)).toLocaleString('ko-KR')}</td>
+            <td>${Math.round(d.landingAngle)}°</td>
+            <td class="cell-carry">${Math.round(convertFdDist(d.carry)).toLocaleString('ko-KR')}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderFlightAll() {
+      renderFlightSummaryCard();
+      renderFlightTrajectoryChart();
+      renderFlightComparisonBars();
+      renderFlightFullTable();
+    }
+
+    // ==========================================
+    // 3. HERO 3D SWING PLANE INTERACTION
+    // ==========================================
+    function setSwingPlaneMode(mode, btn) {
+      const group = document.getElementById('svg-plane-group');
+      const label = document.getElementById('plane-angle-label');
+
+      document.querySelectorAll('.plane-btn').forEach(b => {
+        b.classList.remove('bg-[#ffce40]', 'text-[#14181e]', 'font-extrabold');
+        b.classList.add('bg-[#14181e]', 'text-[#9ca6b3]', 'border', 'border-[#2a3039]', 'font-bold');
+      });
+      btn.classList.remove('bg-[#14181e]', 'text-[#9ca6b3]', 'border', 'border-[#2a3039]', 'font-bold');
+      btn.classList.add('bg-[#ffce40]', 'text-[#14181e]', 'font-extrabold');
+
+      if (mode === 'ideal') {
+        group.style.transform = 'rotate(0deg) scale(1)';
+        label.textContent = 'ON-PLANE · 54°';
+        label.className = 'bg-[#0b0d10]/80 border border-[#50e696]/40 px-2.5 py-1 rounded-full text-[#50e696]';
+      } else if (mode === 'steep') {
+        group.style.transform = 'rotate(-16deg) scaleY(1.12)';
+        label.textContent = 'STEEP (아웃-인) · 68°';
+        label.className = 'bg-[#0b0d10]/80 border border-[#ff5454]/50 px-2.5 py-1 rounded-full text-[#ff5454]';
+      } else if (mode === 'flat') {
+        group.style.transform = 'rotate(15deg) scaleY(0.88)';
+        label.textContent = 'FLAT (인-아웃 과다) · 41°';
+        label.className = 'bg-[#0b0d10]/80 border border-[#ffce40]/50 px-2.5 py-1 rounded-full text-[#ffce40]';
+      }
+    }
+
+    // ==========================================
+    // 4. YOUTUBE VIDEO EMBED & LESSON STEPS
+    // ==========================================
+    function toggleYoutubeInput() {
+      const panel = document.getElementById('youtube-url-panel');
+      panel.classList.toggle('hidden');
+    }
+
+    function extractYoutubeId(url) {
+      if (!url) return null;
+      const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+      const match = url.trim().match(regExp);
+      return (match && match[2].length === 11) ? match[2] : null;
+    }
+
+    function embedYoutubeById(videoId) {
+      const placeholder = document.getElementById('video-placeholder');
+      const iframe = document.getElementById('yt-iframe');
+      iframe.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`;
+      placeholder.classList.add('hidden');
+      iframe.classList.remove('hidden');
+    }
+
+    function applyYoutubeUrl() {
+      const input = document.getElementById('yt-url-input').value;
+      const id = extractYoutubeId(input);
+      if (!id) {
+        showToast('올바른 유튜브 URL을 입력해 주세요.', 'error');
+        return;
+      }
+      embedYoutubeById(id);
+      showToast('유튜브 영상이 플레이어에 연결되었습니다.');
+    }
+
+    function loadSampleYoutube() {
+      embedYoutubeById('3L7b4N0F2wI');
+      showToast('데모 레슨 영상을 불러왔습니다.');
+    }
+
+    function resetYoutubePlayer() {
+      const placeholder = document.getElementById('video-placeholder');
+      const iframe = document.getElementById('yt-iframe');
+      iframe.src = '';
+      iframe.classList.add('hidden');
+      placeholder.classList.remove('hidden');
+      document.getElementById('yt-url-input').value = '';
+    }
+
+    function updateStepProgress() {
+      const checks = document.querySelectorAll('#featured-steps input[type="checkbox"]');
+      const checked = Array.from(checks).filter(c => c.checked).length;
+      document.getElementById('step-progress-text').textContent = `${checked} / ${checks.length} 완료`;
+      if (checked === checks.length) {
+        showToast('오늘의 핵심 레슨 4단계를 모두 점검했습니다!');
+      }
+    }
+
+    // ==========================================
+    // 5. PRACTICE TOOLS (TABS + LOCALSTORAGE)
+    // ==========================================
+    function switchToolTab(tabName) {
+      document.querySelectorAll('.tool-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`panel-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.tool-tab').forEach(btn => {
+        btn.classList.remove('bg-[#ffce40]', 'text-[#14181e]', 'font-extrabold');
+        btn.classList.add('text-[#9ca6b3]', 'font-bold');
+      });
+
+      const activeBtn = document.getElementById(`tab-${tabName}`);
+      activeBtn.classList.remove('text-[#9ca6b3]', 'font-bold');
+      activeBtn.classList.add('bg-[#ffce40]', 'text-[#14181e]', 'font-extrabold');
+    }
+
+    // --- TOOL 1: 3-Question Symptom Diagnosis ---
+    const diagState = { q1: null, q2: null, q3: null };
+    let recommendedSymptomId = 'slice';
+
+    function selectDiag(question, value, btn) {
+      diagState[question] = value;
+      document.querySelectorAll(`.diag-${question}`).forEach(b => {
+        b.classList.remove('border-[#ffce40]', 'bg-[#ffce40]/15', 'text-white');
+        b.classList.add('border-[#2a3039]', 'bg-[#0b0d10]', 'text-gray-300');
+      });
+      btn.classList.remove('border-[#2a3039]', 'bg-[#0b0d10]', 'text-gray-300');
+      btn.classList.add('border-[#ffce40]', 'bg-[#ffce40]/15', 'text-white');
+
+      evaluateDiagnosis();
+    }
+
+    function evaluateDiagnosis() {
+      const { q1, q2, q3 } = diagState;
+      if (!q1 && !q2 && !q3) return;
+
+      let targetId = 'slice';
+      if (q3 === 'putter') {
+        targetId = 'putter';
+      } else if (q1 === 'right') {
+        targetId = 'slice';
+      } else if (q1 === 'left') {
+        targetId = 'hook';
+      } else if (q2 === 'fat') {
+        targetId = 'fat';
+      } else if (q2 === 'thin') {
+        targetId = 'thin';
+      } else if (q2 === 'inconsistent') {
+        targetId = 'distance';
+      }
+
+      recommendedSymptomId = targetId;
+      const symptom = SYMPTOMS_DATA.find(s => s.id === targetId);
+
+      document.getElementById('diag-title').textContent = `${symptom.emoji} 추천 진단: '${symptom.title}' 클리닉`;
+      document.getElementById('diag-desc').textContent = symptom.checkpoint;
+
+      const cpBox = document.getElementById('diag-checkpoints');
+      cpBox.classList.remove('hidden');
+      cpBox.innerHTML = `
+        <div class="p-3 rounded-xl bg-[#14181e] border border-[#2a3039] text-xs text-gray-200">
+          <strong class="text-[#ffce40]">핵심 원인:</strong> ${symptom.causes[0]}
+        </div>
+        <div class="p-3 rounded-xl bg-[#14181e] border border-[#50e696]/30 text-xs text-gray-200">
+          <strong class="text-[#50e696]">추천 드릴:</strong> ${symptom.drill}
+        </div>
+      `;
+
+      document.getElementById('diag-action-btn').classList.remove('hidden');
+    }
+
+    function openRecommendedSymptom() {
+      openDetailModal('symptom', recommendedSymptomId);
+    }
+
+    function resetDiagnosis() {
+      diagState.q1 = null;
+      diagState.q2 = null;
+      diagState.q3 = null;
+      ['q1', 'q2', 'q3'].forEach(q => {
+        document.querySelectorAll(`.diag-${q}`).forEach(b => {
+          b.classList.remove('border-[#ffce40]', 'bg-[#ffce40]/15', 'text-white');
+          b.classList.add('border-[#2a3039]', 'bg-[#0b0d10]', 'text-gray-300');
+        });
+      });
+      document.getElementById('diag-title').textContent = '왼쪽 질문을 선택해 주세요';
+      document.getElementById('diag-desc').textContent = '3가지 항목을 고르면 가장 우선순위가 높은 교정 포인트와 연습 드릴을 즉시 제안해 드립니다.';
+      document.getElementById('diag-checkpoints').classList.add('hidden');
+      document.getElementById('diag-action-btn').classList.add('hidden');
+    }
+
+    // --- TOOL 2: Wedge Distance Table (localStorage) ---
+    const WEDGE_STORAGE_KEY = 'quady_wedge_table_v1';
+    const DEFAULT_WEDGES = [
+      { club: 'PW (44°)', c8: '65', c9: '85', c10: '105', note: '중탄도 · 런 3~5m' },
+      { club: 'AW / 50°', c8: '55', c9: '72', c10: '90', note: '표준 어프로치 기준' },
+      { club: 'SW / 54°', c8: '45', c9: '60', c10: '75', note: '스핀 컨트롤 · 런 적음' },
+      { club: 'LW / 58°', c8: '35', c9: '48', c10: '60', note: '고탄도 · 핀 직접 공략' }
+    ];
+
+    let wedgeData = [];
+
+    function loadWedgeData() {
+      try {
+        const saved = localStorage.getItem(WEDGE_STORAGE_KEY);
+        wedgeData = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT_WEDGES));
+      } catch (e) {
+        wedgeData = JSON.parse(JSON.stringify(DEFAULT_WEDGES));
+      }
+      renderWedgeTable();
+    }
+
+    function saveWedgeData() {
+      try {
+        localStorage.setItem(WEDGE_STORAGE_KEY, JSON.stringify(wedgeData));
+      } catch (e) {
+        console.warn('Storage unavailable', e);
+      }
+    }
+
+    function renderWedgeTable() {
+      const tbody = document.getElementById('wedge-table-body');
+      tbody.innerHTML = wedgeData.map((row, idx) => `
+        <tr class="hover:bg-[#1b2028]/60 transition-colors">
+          <td class="py-2.5 px-4">
+            <input type="text" value="${escapeHtml(row.club)}" onchange="updateWedgeCell(${idx}, 'club', this.value)" class="w-28 bg-[#0b0d10] border border-[#2a3039] focus:border-[#ffce40] rounded-lg px-2.5 py-1.5 font-extrabold text-white text-xs sm:text-sm outline-none" />
+          </td>
+          <td class="py-2.5 px-4">
+            <input type="number" inputmode="numeric" value="${escapeHtml(row.c8)}" onchange="updateWedgeCell(${idx}, 'c8', this.value)" class="w-20 bg-[#0b0d10] border border-[#2a3039] focus:border-[#ffce40] rounded-lg px-2.5 py-1.5 font-bold text-[#ffce40] text-xs sm:text-sm outline-none" />
+          </td>
+          <td class="py-2.5 px-4">
+            <input type="number" inputmode="numeric" value="${escapeHtml(row.c9)}" onchange="updateWedgeCell(${idx}, 'c9', this.value)" class="w-20 bg-[#0b0d10] border border-[#2a3039] focus:border-[#50e696] rounded-lg px-2.5 py-1.5 font-bold text-[#50e696] text-xs sm:text-sm outline-none" />
+          </td>
+          <td class="py-2.5 px-4">
+            <input type="number" inputmode="numeric" value="${escapeHtml(row.c10)}" onchange="updateWedgeCell(${idx}, 'c10', this.value)" class="w-20 bg-[#0b0d10] border border-[#2a3039] focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-bold text-sky-400 text-xs sm:text-sm outline-none" />
+          </td>
+          <td class="py-2.5 px-4">
+            <input type="text" value="${escapeHtml(row.note)}" onchange="updateWedgeCell(${idx}, 'note', this.value)" placeholder="구질·런 메모" class="w-full min-w-[140px] bg-[#0b0d10] border border-[#2a3039] focus:border-[#ffce40] rounded-lg px-2.5 py-1.5 text-gray-300 text-xs outline-none" />
+          </td>
+          <td class="py-2.5 px-3 text-center">
+            <button type="button" onclick="deleteWedgeRow(${idx})" aria-label="행 삭제" class="text-gray-500 hover:text-[#ff5454] p-1.5 rounded-lg transition-colors">
+              ✕
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function updateWedgeCell(idx, field, val) {
+      wedgeData[idx][field] = val;
+      saveWedgeData();
+      showToast('웨지 거리표가 자동 저장되었습니다.');
+    }
+
+    function addWedgeRow() {
+      wedgeData.push({ club: '새 클럽', c8: '', c9: '', c10: '', note: '' });
+      saveWedgeData();
+      renderWedgeTable();
+      showToast('새 클럽 행이 추가되었습니다.');
+    }
+
+    function deleteWedgeRow(idx) {
+      wedgeData.splice(idx, 1);
+      saveWedgeData();
+      renderWedgeTable();
+    }
+
+    function resetWedgeTable() {
+      wedgeData = JSON.parse(JSON.stringify(DEFAULT_WEDGES));
+      saveWedgeData();
+      renderWedgeTable();
+      showToast('기본 웨지 거리표로 복원되었습니다.');
+    }
+
+    // --- TOOL 3: Practice Checklist (localStorage) ---
+    const PRACTICE_STORAGE_KEY = 'quady_practice_list_v1';
+    const DEFAULT_PRACTICE = [
+      { id: 1, text: '[워밍업] 웨지 8시·9시 하프스윙 15구로 임팩트 리듬 찾기', done: false },
+      { id: 2, text: '[아이언] 7번 아이언 공 앞쪽 디봇 만들기 드릴 20구', done: false },
+      { id: 3, text: '[드라이버] 어드레스 정렬 및 인-아웃 궤도 체크 15구', done: false },
+      { id: 4, text: '[마무리] 50m 웨지 9시 스윙 타겟 안착 10구 테스트', done: false }
+    ];
+
+    let practiceItems = [];
+
+    function loadPracticeData() {
+      try {
+        const saved = localStorage.getItem(PRACTICE_STORAGE_KEY);
+        practiceItems = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT_PRACTICE));
+      } catch (e) {
+        practiceItems = JSON.parse(JSON.stringify(DEFAULT_PRACTICE));
+      }
+      renderPracticeList();
+    }
+
+    function savePracticeData() {
+      try {
+        localStorage.setItem(PRACTICE_STORAGE_KEY, JSON.stringify(practiceItems));
+      } catch (e) {
+        console.warn('Storage unavailable', e);
+      }
+    }
+
+    function renderPracticeList() {
+      const container = document.getElementById('practice-list');
+      if (practiceItems.length === 0) {
+        container.innerHTML = `<div class="text-center py-8 text-xs text-[#9ca6b3] border border-dashed border-[#2a3039] rounded-2xl">등록된 연습 항목이 없습니다. 위 입력창에서 오늘의 연습 목표를 추가해 보세요.</div>`;
+      } else {
+        container.innerHTML = practiceItems.map(item => `
+          <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#0b0d10] border ${item.done ? 'border-[#50e696]/40 opacity-75' : 'border-[#2a3039]'} transition-all">
+            <label class="flex items-center gap-3 flex-1 cursor-pointer">
+              <input type="checkbox" ${item.done ? 'checked' : ''} onchange="togglePracticeItem(${item.id})" class="w-4 h-4 accent-[#50e696] rounded cursor-pointer" />
+              <span class="text-xs sm:text-sm font-medium ${item.done ? 'line-through text-[#9ca6b3]' : 'text-gray-100'}">
+                ${escapeHtml(item.text)}
+              </span>
+            </label>
+            <button type="button" onclick="deletePracticeItem(${item.id})" aria-label="항목 삭제" class="text-gray-500 hover:text-[#ff5454] px-2 py-1 text-xs">
+              삭제
+            </button>
+          </div>
+        `).join('');
+      }
+
+      const doneCount = practiceItems.filter(i => i.done).length;
+      const pct = practiceItems.length > 0 ? Math.round((doneCount / practiceItems.length) * 100) : 0;
+      document.getElementById('practice-progress-badge').textContent = `${pct}% 달성 (${doneCount}/${practiceItems.length})`;
+    }
+
+    function addPracticeItem(e) {
+      e.preventDefault();
+      const input = document.getElementById('new-practice-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      practiceItems.unshift({ id: Date.now(), text, done: false });
+      input.value = '';
+      savePracticeData();
+      renderPracticeList();
+      showToast('연습 체크리스트에 추가되었습니다.');
+    }
+
+    function pushDrillToChecklist(drillText) {
+      practiceItems.unshift({ id: Date.now(), text: drillText, done: false });
+      savePracticeData();
+      renderPracticeList();
+      switchToolTab('checklist');
+      document.getElementById('tools').scrollIntoView({ behavior: 'smooth' });
+      showToast('추천 드릴이 연습 체크리스트에 담겼습니다!');
+    }
+
+    function togglePracticeItem(id) {
+      const target = practiceItems.find(i => i.id === id);
+      if (target) {
+        target.done = !target.done;
+        savePracticeData();
+        renderPracticeList();
+      }
+    }
+
+    function deletePracticeItem(id) {
+      practiceItems = practiceItems.filter(i => i.id !== id);
+      savePracticeData();
+      renderPracticeList();
+    }
+
+    function uncheckAllPractice() {
+      practiceItems.forEach(i => i.done = false);
+      savePracticeData();
+      renderPracticeList();
+      showToast('모든 체크가 초기화되었습니다.');
+    }
+
+    // ==========================================
+    // 6. UTILITIES & INITIALIZATION
+    // ==========================================
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const borderClass = type === 'error' ? 'border-[#ff5454]' : 'border-[#50e696]/60';
+      const dotColor = type === 'error' ? 'bg-[#ff5454]' : 'bg-[#50e696]';
+
+      toast.className = `pointer-events-auto flex items-center gap-2.5 bg-[#14181e]/95 backdrop-blur-md border ${borderClass} text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-xl transition-all duration-300`;
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColor}"></span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 2400);
+    }
+
+    function closeMobileMenu() {
+      document.getElementById('mobile-nav').classList.add('hidden');
+    }
+
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      document.getElementById('mobile-nav').classList.toggle('hidden');
+    });
+
+    // ESC key closes modal
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeDetailModal();
+        closeCourseModal();
+        closeAddCourseModal();
+      }
+    });
+
+    // ==========================================
+    // 7. COURSE REVIEW (CC) DATA & INTERACTION
+    // ==========================================
+    const COURSES_STORAGE_KEY = 'quady_courses_v1';
+    const DEFAULT_COURSES = [
+      {
+        id: 'lakeside',
+        name: '레이크사이드 CC',
+        region: '경기권',
+        location: '경기 용인 처인구',
+        holes: '54홀 · 회원제/퍼블릭',
+        grass: '중지 / 벤트그라스',
+        greenSpeed: '2.9m',
+        yardage: '7,050 yds (챔피언십)',
+        difficultyLevel: 'hard',
+        rating: 4.8,
+        metrics: { fairway: 4.9, green: 4.8, difficulty: 4.6, service: 4.7 },
+        tags: ['명문코스', '넓은페어웨이', '빠른그린'],
+        description: '수도권 대표 토너먼트 코스로 전장이 길고 페어웨이 관리 상태가 최상급입니다. 서코스는 평탄하고 넓으며, 남코스는 전략적인 해저드와 정교한 세컨샷을 요구합니다.',
+        swingTip: '전장이 긴 홀이 많아 드라이버 비거리 욕심보다 인-아웃 정궤도 페어웨이 안착이 중요합니다. 유리알 그린 대비 9시 스윙 웨지 컨트롤을 점검하세요.',
+        myScore: 86,
+        roundDate: '2026-10-18',
+        myMemo: '서코스 페어웨이 넓어서 티샷 부담 적음. 내리막 퍼팅 스피드 적응 필수!',
+        isCustom: false
+      },
+      {
+        id: 'blueone-yongin',
+        name: '블루원 용인 CC',
+        region: '경기권',
+        location: '경기 용인 처인구',
+        holes: '27홀 · 퍼블릭/회원제',
+        grass: '조선잔디 / 벤트그라스',
+        greenSpeed: '2.7m',
+        yardage: '6,520 yds',
+        difficultyLevel: 'easy',
+        rating: 4.5,
+        metrics: { fairway: 4.5, green: 4.4, difficulty: 3.5, service: 4.6 },
+        tags: ['접근성최고', '초중급추천', '페어웨이양호'],
+        description: '서울 강남권에서 40분대 접근성이 뛰어나며 전체적으로 페어웨이가 넓고 시야가 탁 트여 있어 편안한 티샷이 가능합니다.',
+        swingTip: '슬라이스 구질이 고민인 골퍼도 OB 부담이 적은 편입니다. 어드레스 정렬과 하체 리드 리듬을 실험하며 라운딩하기 좋은 구장입니다.',
+        myScore: 89,
+        roundDate: '2026-09-27',
+        myMemo: '동·중코스 조합 추천. 그린 주변 러프가 길지 않아 어프로치 굴리기 좋음.',
+        isCustom: false
+      },
+      {
+        id: 'south-springs',
+        name: '사우스스프링스 CC',
+        region: '경기권',
+        location: '경기 이천 모가면',
+        holes: '18홀 · 퍼블릭',
+        grass: '양잔디 (켄터키블루)',
+        greenSpeed: '2.9m',
+        yardage: '6,680 yds',
+        difficultyLevel: 'medium',
+        rating: 4.7,
+        metrics: { fairway: 4.8, green: 4.8, difficulty: 4.2, service: 4.6 },
+        tags: ['양잔디맛집', '디봇주의', '전략적벙커'],
+        description: '사계절 푸른 양잔디 페어웨이와 세련된 클럽하우스로 인기가 높습니다. 벙커 배치가 전략적이며 그린 언듈레이션이 살아 있습니다.',
+        swingTip: '양잔디 특성상 뒤땅 미스 시 비거리 손실이 큽니다. 아이언 임팩트 시 공 앞쪽 지면을 먼저 누르는 다운블로(핸드 퍼스트)에 집중하세요.',
+        myScore: null,
+        roundDate: '',
+        myMemo: '',
+        isCustom: false
+      },
+      {
+        id: 'elysian-gangchon',
+        name: '엘리시안 강촌 CC',
+        region: '강원권',
+        location: '강원 춘천 남산면',
+        holes: '27홀 · 대중제',
+        grass: '중지 / 벤트그라스',
+        greenSpeed: '2.6m',
+        yardage: '6,490 yds',
+        difficultyLevel: 'easy',
+        rating: 4.4,
+        metrics: { fairway: 4.3, green: 4.3, difficulty: 3.4, service: 4.5 },
+        tags: ['가성비라운딩', '경관우수', '힐링코스'],
+        description: '북한강과 산세가 어우러진 수려한 경관 속에서 여유로운 라운딩을 즐길 수 있습니다. 페어웨이 폭이 넉넉해 베스트 스코어 도전에 적합합니다.',
+        swingTip: '오르막·내리막 고저차가 있는 홀이 있어 클럽 선택 시 한 클럽 여유 있게 잡는 웨지 거리표 활용이 효과적입니다.',
+        myScore: 84,
+        roundDate: '2026-08-14',
+        myMemo: '라베 달성 구장! 파4 세컨샷 100m 이내 웨지 9시 스윙이 정확히 먹힘.',
+        isCustom: false
+      },
+      {
+        id: 'bearcreek-chuncheon',
+        name: '베어크리크 춘천',
+        region: '강원권',
+        location: '강원 춘천 동산면',
+        holes: '18홀 · 퍼블릭',
+        grass: '양잔디 / 벤트그라스',
+        greenSpeed: '3.0m',
+        yardage: '6,740 yds',
+        difficultyLevel: 'hard',
+        rating: 4.9,
+        metrics: { fairway: 4.9, green: 5.0, difficulty: 4.7, service: 4.8 },
+        tags: ['퍼블릭1티어', '토너먼트세팅', '빠른그린'],
+        description: '국내 최상위 퍼블릭 코스로 꼽히며 압도적인 잔디 밀도와 3.0m에 육박하는 빠른 그린 스피드를 자랑합니다.',
+        swingTip: '핀을 직접 노리기보다 오르막 퍼팅이 남는 그린 중앙·하단 공략이 필수입니다. 퍼팅 시 손목 개입을 줄인 어깨 진자 스트로크를 유지하세요.',
+        myScore: 91,
+        roundDate: '2026-11-02',
+        myMemo: '그린 스피드 체감 3.0 이상. 핀 오버하면 3퍼트 직행이라 무조건 짧은 쪽 공략.',
+        isCustom: false
+      },
+      {
+        id: 'skyhill-jeju',
+        name: '롯데스카이힐 제주 CC',
+        region: '영남/호남/제주',
+        location: '제주 서귀포 색달동',
+        holes: '36홀 · 회원제/대중제',
+        grass: '양잔디 / 벤트그라스',
+        greenSpeed: '2.8m',
+        yardage: '6,710 yds',
+        difficultyLevel: 'hard',
+        rating: 4.8,
+        metrics: { fairway: 4.8, green: 4.7, difficulty: 4.5, service: 4.8 },
+        tags: ['한라산뷰', '바람변수', '착시그린'],
+        description: '한라산과 서귀포 앞바다를 동시에 조망하는 명품 코스입니다. 제주 특유의 바람과 한라산 브레이크(착시 현상) 읽기가 스코어를 좌우합니다.',
+        swingTip: '맞바람 홀에서는 백스윙을 10시 반으로 줄이고 탄도를 낮추는 펀치샷(하프 피니시)을 구사하면 스핀과 사이드 스핀을 크게 줄일 수 있습니다.',
+        myScore: null,
+        roundDate: '',
+        myMemo: '',
+        isCustom: false
+      }
+    ];
+
+    let coursesData = [];
+    let activeRegionFilter = '전체';
+    let activeEditingCourseId = null;
+    let activeModalStar = 5;
+
+    function loadCoursesData() {
+      try {
+        const saved = localStorage.getItem(COURSES_STORAGE_KEY);
+        coursesData = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT_COURSES));
+      } catch (e) {
+        coursesData = JSON.parse(JSON.stringify(DEFAULT_COURSES));
+      }
+      renderCoursesGrid();
+    }
+
+    function saveCoursesData() {
+      try {
+        localStorage.setItem(COURSES_STORAGE_KEY, JSON.stringify(coursesData));
+      } catch (e) {
+        console.warn('Storage unavailable', e);
+      }
+    }
+
+    function setCourseRegionFilter(region, btn) {
+      activeRegionFilter = region;
+      document.querySelectorAll('.course-region-btn').forEach(b => {
+        b.classList.remove('bg-[#ffce40]', 'text-[#14181e]', 'font-extrabold');
+        b.classList.add('text-[#9ca6b3]', 'font-bold', 'bg-[#0b0d10]', 'border', 'border-[#2a3039]');
+      });
+      btn.classList.remove('text-[#9ca6b3]', 'font-bold', 'bg-[#0b0d10]', 'border', 'border-[#2a3039]');
+      btn.classList.add('bg-[#ffce40]', 'text-[#14181e]', 'font-extrabold');
+      renderCoursesGrid();
+    }
+
+    function renderCoursesGrid() {
+      const searchQuery = (document.getElementById('course-search-input')?.value || '').trim().toLowerCase();
+      const diffFilter = document.getElementById('course-difficulty-filter')?.value || 'all';
+
+      const filtered = coursesData.filter(c => {
+        const matchRegion = activeRegionFilter === '전체' || c.region === activeRegionFilter;
+        const matchDiff = diffFilter === 'all' || c.difficultyLevel === diffFilter;
+        const matchQuery = !searchQuery ||
+          c.name.toLowerCase().includes(searchQuery) ||
+          c.location.toLowerCase().includes(searchQuery) ||
+          (c.tags || []).some(t => t.toLowerCase().includes(searchQuery));
+        return matchRegion && matchDiff && matchQuery;
+      });
+
+      const totalCount = coursesData.length;
+      const recordedCourses = coursesData.filter(c => c.myScore && !isNaN(c.myScore));
+      const bestScore = recordedCourses.length > 0 ? Math.min(...recordedCourses.map(c => Number(c.myScore))) : '-';
+      const avgRating = totalCount > 0
+        ? (coursesData.reduce((acc, cur) => acc + Number(cur.rating || 0), 0) / totalCount).toFixed(1)
+        : '0.0';
+
+      document.getElementById('course-summary-bar').innerHTML = `
+        <div class="rounded-2xl bg-[#14181e] border border-[#2a3039] px-4 py-3">
+          <div class="text-[11px] text-[#9ca6b3]">등록된 구장 수</div>
+          <div class="text-lg font-black text-white mt-0.5">${totalCount}개 CC</div>
+        </div>
+        <div class="rounded-2xl bg-[#14181e] border border-[#2a3039] px-4 py-3">
+          <div class="text-[11px] text-[#9ca6b3]">라운딩 기록 완료</div>
+          <div class="text-lg font-black text-[#50e696] mt-0.5">${recordedCourses.length}곳 기록됨</div>
+        </div>
+        <div class="rounded-2xl bg-[#14181e] border border-[#2a3039] px-4 py-3">
+          <div class="text-[11px] text-[#9ca6b3]">기록된 베스트 스코어</div>
+          <div class="text-lg font-black text-[#ffce40] mt-0.5">${bestScore === '-' ? '미기록' : bestScore + '타'}</div>
+        </div>
+        <div class="rounded-2xl bg-[#14181e] border border-[#2a3039] px-4 py-3">
+          <div class="text-[11px] text-[#9ca6b3]">구장 평균 만족도</div>
+          <div class="text-lg font-black text-white mt-0.5">★ ${avgRating}</div>
+        </div>
+      `;
+
+      const grid = document.getElementById('courses-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-12 rounded-3xl bg-[#14181e] border border-dashed border-[#2a3039]">
+            <p class="text-sm font-bold text-gray-300">조건에 맞는 구장이 없습니다.</p>
+            <p class="text-xs text-[#9ca6b3] mt-1">필터를 초기화하거나 [+ 새 구장 리뷰 등록] 버튼으로 직접 추가해 보세요.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(c => {
+        const diffLabel = c.difficultyLevel === 'easy'
+          ? { text: '초중급 친화', cls: 'text-[#50e696] bg-[#50e696]/10 border-[#50e696]/30' }
+          : c.difficultyLevel === 'hard'
+          ? { text: '상급 챌린지', cls: 'text-[#ff5454] bg-[#ff5454]/10 border-[#ff5454]/30' }
+          : { text: '중급 밸런스', cls: 'text-[#ffce40] bg-[#ffce40]/10 border-[#ffce40]/30' };
+
+        const fairwayPct = Math.min(100, Math.round(((c.metrics?.fairway || 4) / 5) * 100));
+        const greenPct = Math.min(100, Math.round(((c.metrics?.green || 4) / 5) * 100));
+        const diffPct = Math.min(100, Math.round(((c.metrics?.difficulty || 4) / 5) * 100));
+
+        return `
+          <article class="group rounded-3xl bg-[#14181e] hover:bg-[#181d24] border border-[#2a3039] hover:border-[#ffce40]/60 p-5 sm:p-6 flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 shadow-lg">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2.5 py-0.5 rounded-full bg-[#0b0d10] border border-[#2a3039] text-[11px] font-bold text-gray-300">
+                    ${escapeHtml(c.region)}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-full border text-[10px] font-extrabold ${diffLabel.cls}">
+                    ${diffLabel.text}
+                  </span>
+                </div>
+                <div class="flex items-center gap-1 text-[#ffce40] font-black text-sm">
+                  <span>★</span>
+                  <span>${Number(c.rating).toFixed(1)}</span>
+                </div>
+              </div>
+
+              <h3 class="text-lg sm:text-xl font-black text-white group-hover:text-[#ffce40] transition-colors">
+                ${escapeHtml(c.name)}
+              </h3>
+              <p class="text-xs text-[#9ca6b3] mt-0.5">
+                ${escapeHtml(c.location)} · ${escapeHtml(c.holes)} · 그린 ${escapeHtml(c.greenSpeed)}
+              </p>
+
+              <div class="flex flex-wrap gap-1.5 mt-3">
+                ${(c.tags || []).slice(0, 3).map(tag => `
+                  <span class="text-[11px] font-semibold text-[#9ca6b3] bg-[#0b0d10] px-2.5 py-0.5 rounded-lg border border-[#2a3039]/80">
+                    #${escapeHtml(tag.replace(/^#/, ''))}
+                  </span>
+                `).join('')}
+              </div>
+
+              <div class="mt-4 pt-3.5 border-t border-[#2a3039]/80 space-y-2 text-[11px]">
+                <div class="flex items-center gap-2">
+                  <span class="w-16 text-[#9ca6b3]">페어웨이</span>
+                  <div class="flex-1 h-1.5 rounded-full bg-[#0b0d10] overflow-hidden">
+                    <div class="h-full bg-[#50e696] rounded-full" style="width:${fairwayPct}%"></div>
+                  </div>
+                  <span class="w-6 text-right font-bold text-gray-200">${Number(c.metrics?.fairway || 4).toFixed(1)}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-16 text-[#9ca6b3]">그린관리</span>
+                  <div class="flex-1 h-1.5 rounded-full bg-[#0b0d10] overflow-hidden">
+                    <div class="h-full bg-sky-400 rounded-full" style="width:${greenPct}%"></div>
+                  </div>
+                  <span class="w-6 text-right font-bold text-gray-200">${Number(c.metrics?.green || 4).toFixed(1)}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-16 text-[#9ca6b3]">코스난이도</span>
+                  <div class="flex-1 h-1.5 rounded-full bg-[#0b0d10] overflow-hidden">
+                    <div class="h-full bg-[#ffce40] rounded-full" style="width:${diffPct}%"></div>
+                  </div>
+                  <span class="w-6 text-right font-bold text-gray-200">${Number(c.metrics?.difficulty || 4).toFixed(1)}</span>
+                </div>
+              </div>
+
+              <div class="mt-4 rounded-2xl bg-[#0b0d10] border border-[#2a3039] p-3">
+                ${c.myScore ? `
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-extrabold text-[#50e696]">🏌️ 내 기록: ${escapeHtml(c.myScore)}타</span>
+                    <span class="text-[11px] text-[#9ca6b3]">${escapeHtml(c.roundDate || '날짜 미입력')}</span>
+                  </div>
+                  ${c.myMemo ? `<p class="text-[11px] text-gray-300 mt-1 line-clamp-1">"${escapeHtml(c.myMemo)}"</p>` : ''}
+                ` : `
+                  <div class="text-[11px] text-[#9ca6b3] flex items-center justify-between">
+                    <span>아직 내 라운딩 스코어가 없습니다.</span>
+                    <span class="text-[#ffce40] font-bold">+ 기록하기</span>
+                  </div>
+                `}
+              </div>
+            </div>
+
+            <button type="button" onclick="openCourseModal('${c.id}')" class="mt-4 w-full bg-[#1b2028] hover:bg-[#ffce40] text-gray-200 hover:text-[#14181e] border border-[#2a3039] hover:border-[#ffce40] font-extrabold text-xs py-2.5 rounded-xl transition-all">
+              상세 코스 공략 &amp; 내 평가 수정 ↗
+            </button>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openCourseModal(courseId) {
+      const course = coursesData.find(c => c.id === courseId);
+      if (!course) return;
+
+      activeEditingCourseId = courseId;
+
+      document.getElementById('cm-region-badge').textContent = course.region;
+      document.getElementById('cm-type-badge').textContent = course.holes;
+      document.getElementById('cm-title').textContent = course.name;
+      document.getElementById('cm-location').textContent = course.location;
+
+      document.getElementById('cm-grass').textContent = course.grass || '중지 / 벤트그라스';
+      document.getElementById('cm-green-speed').textContent = course.greenSpeed || '2.7m';
+      document.getElementById('cm-yardage').textContent = course.yardage || '표준 18홀';
+      document.getElementById('cm-overall-rating').textContent = `★ ${Number(course.rating).toFixed(1)}점`;
+
+      document.getElementById('cm-description').textContent = course.description || '등록된 코스 설명이 없습니다.';
+      document.getElementById('cm-swing-tip').textContent = course.swingTip || '티샷 에이밍 정렬과 웨지 클락 시스템 거리 조절을 활용해 안정적인 파 세이브를 노려보세요.';
+
+      setModalStarRating(Math.round(course.rating || 5), Number(course.rating || 5));
+
+      const m = course.metrics || { fairway: 4.5, green: 4.5, difficulty: 4.0, service: 4.5 };
+      document.getElementById('input-fairway').value = m.fairway;
+      document.getElementById('val-fairway').textContent = m.fairway;
+      document.getElementById('input-green').value = m.green;
+      document.getElementById('val-green').textContent = m.green;
+      document.getElementById('input-difficulty').value = m.difficulty;
+      document.getElementById('val-difficulty').textContent = m.difficulty;
+      document.getElementById('input-service').value = m.service;
+      document.getElementById('val-service').textContent = m.service;
+
+      document.getElementById('input-my-score').value = course.myScore || '';
+      document.getElementById('input-round-date').value = course.roundDate || '';
+      document.getElementById('input-course-tags').value = (course.tags || []).join(', ');
+      document.getElementById('input-my-memo').value = course.myMemo || '';
+
+      const delBtn = document.getElementById('cm-delete-btn');
+      if (course.isCustom) {
+        delBtn.classList.remove('hidden');
+      } else {
+        delBtn.classList.add('hidden');
+      }
+
+      const modal = document.getElementById('course-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function setModalStarRating(starCount, exactScore = null) {
+      activeModalStar = exactScore !== null ? exactScore : starCount;
+      document.querySelectorAll('.cm-star-btn').forEach(btn => {
+        const s = Number(btn.getAttribute('data-star'));
+        if (s <= Math.round(activeModalStar)) {
+          btn.classList.add('text-[#ffce40]');
+          btn.classList.remove('text-gray-600');
+        } else {
+          btn.classList.remove('text-[#ffce40]');
+          btn.classList.add('text-gray-600');
+        }
+      });
+      document.getElementById('cm-star-text').textContent = `${Number(activeModalStar).toFixed(1)}점`;
+    }
+
+    function saveCourseEvaluation(e) {
+      e.preventDefault();
+      const idx = coursesData.findIndex(c => c.id === activeEditingCourseId);
+      if (idx === -1) return;
+
+      const fairway = parseFloat(document.getElementById('input-fairway').value);
+      const green = parseFloat(document.getElementById('input-green').value);
+      const difficulty = parseFloat(document.getElementById('input-difficulty').value);
+      const service = parseFloat(document.getElementById('input-service').value);
+
+      const rawScore = document.getElementById('input-my-score').value.trim();
+      const myScore = rawScore ? Number(rawScore) : null;
+      const roundDate = document.getElementById('input-round-date').value;
+      const myMemo = document.getElementById('input-my-memo').value.trim();
+      const rawTags = document.getElementById('input-course-tags').value;
+      const tags = rawTags
+        .split(',')
+        .map(t => t.trim().replace(/^#/, ''))
+        .filter(Boolean);
+
+      coursesData[idx] = {
+        ...coursesData[idx],
+        rating: Number(activeModalStar),
+        metrics: { fairway, green, difficulty, service },
+        myScore,
+        roundDate,
+        myMemo,
+        tags: tags.length > 0 ? tags : coursesData[idx].tags
+      };
+
+      saveCoursesData();
+      renderCoursesGrid();
+      closeCourseModal();
+      showToast(`${coursesData[idx].name} 평가 및 라운딩 기록이 저장되었습니다!`);
+    }
+
+    function deleteCurrentCourse() {
+      const idx = coursesData.findIndex(c => c.id === activeEditingCourseId);
+      if (idx === -1) return;
+      const name = coursesData[idx].name;
+      coursesData.splice(idx, 1);
+      saveCoursesData();
+      renderCoursesGrid();
+      closeCourseModal();
+      showToast(`${name} 구장이 삭제되었습니다.`);
+    }
+
+    function closeCourseModal() {
+      const modal = document.getElementById('course-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      activeEditingCourseId = null;
+    }
+
+    function closeCourseModalOnBackdrop(e) {
+      if (e.target.id === 'course-modal') {
+        closeCourseModal();
+      }
+    }
+
+    function openAddCourseModal() {
+      const modal = document.getElementById('add-course-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAddCourseModal() {
+      const modal = document.getElementById('add-course-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function submitNewCourse(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-cc-name').value.trim();
+      if (!name) return;
+
+      const region = document.getElementById('new-cc-region').value;
+      const location = document.getElementById('new-cc-location').value.trim() || region;
+      const holes = document.getElementById('new-cc-holes').value.trim() || '18홀 · 퍼블릭';
+      const greenSpeed = document.getElementById('new-cc-speed').value.trim() || '2.7m';
+      const difficultyLevel = document.getElementById('new-cc-diff-level').value;
+      const rating = Math.min(5, Math.max(1, parseFloat(document.getElementById('new-cc-rating').value) || 4.5));
+      const rawScore = document.getElementById('new-cc-score').value.trim();
+      const myScore = rawScore ? Number(rawScore) : null;
+      const rawTags = document.getElementById('new-cc-tags').value;
+      const tags = rawTags.split(',').map(t => t.trim().replace(/^#/, '')).filter(Boolean);
+      const description = document.getElementById('new-cc-desc').value.trim() || '직접 등록한 라운딩 구장입니다.';
+
+      const newCourse = {
+        id: 'custom-' + Date.now(),
+        name,
+        region,
+        location,
+        holes,
+        grass: '중지 / 벤트그라스',
+        greenSpeed,
+        yardage: '18홀 정규',
+        difficultyLevel,
+        rating,
+        metrics: { fairway: rating, green: rating, difficulty: difficultyLevel === 'hard' ? 4.6 : difficultyLevel === 'easy' ? 3.2 : 4.0, service: rating },
+        tags: tags.length > 0 ? tags : ['직접등록', region],
+        description,
+        swingTip: '티샷 에이밍 정렬과 웨지 클락 시스템 거리 조절을 활용해 안정적인 파 세이브를 노려보세요.',
+        myScore,
+        roundDate: myScore ? new Date().toISOString().slice(0, 10) : '',
+        myMemo: description,
+        isCustom: true
+      };
+
+      coursesData.unshift(newCourse);
+      saveCoursesData();
+      renderCoursesGrid();
+      closeAddCourseModal();
+      e.target.reset();
+      showToast(`${name} 구장이 새로 등록되었습니다!`);
+    }
+
+    function resetCoursesToDefault() {
+      coursesData = JSON.parse(JSON.stringify(DEFAULT_COURSES));
+      saveCoursesData();
+      renderCoursesGrid();
+      showToast('기본 6개 구장 데이터로 복원되었습니다.');
+    }
+
+    // Initialize App on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCards();
+      renderFlightFilterPills();
+      renderFlightAll();
+      loadWedgeData();
+      loadPracticeData();
+      loadCoursesData();
+    });
+  </script>
+</body>
+</html>
