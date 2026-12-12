@@ -9,6 +9,16 @@
       "articleUrl": "/lessons/over-the-top.html",
       "productUrl": "",
       "affiliate": false
+    },
+    {
+      "category": "기어",
+      "format": "구매 가이드",
+      "title": "골프 연습용 장갑 고르는 법: 사이즈·소재·교체 시점",
+      "summary": "연습용 골프 장갑은 어떤 기준으로 골라야 할까요? 사이즈 선택법, 소재별 특징, 교체 시점과 그립 체크 방법을 정리했습니다.",
+      "articleUrl": "/gear/golf-practice-glove-guide.html",
+      "videoUrl": "",
+      "productUrl": "",
+      "affiliate": true
     }
   ]
 }
