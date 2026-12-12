@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>콘텐츠 등록 도우미 | Quad-Y</title>
+<style>
+*{box-sizing:border-box}body{background:#0b0d10;color:#f4f5f7;font:15px/1.6 system-ui,'Noto Sans KR',sans-serif;margin:0}header,main{max-width:850px;margin:auto;padding:22px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #2a3039}a{color:#ffce40}h1{font-size:clamp(24px,5vw,34px);margin-bottom:6px}p{color:#b0b9c6}.panel{border:1px solid #2a3039;border-radius:16px;padding:20px;margin:20px 0;background:#14181e}label{display:block;margin:14px 0 5px;font-weight:700}input,textarea,select{width:100%;padding:12px;background:#0b0d10;color:white;border:1px solid #46505c;border-radius:10px;font:inherit}textarea{min-height:85px;resize:vertical}button,.btn{cursor:pointer;display:inline-block;background:#ffce40;color:#101010;border:0;border-radius:10px;padding:12px 16px;font:inherit;font-weight:800;text-decoration:none}button.secondary,.btn.secondary{background:#2b3541;color:#fff}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.muted{font-size:13px;color:#aeb8c5}.entry{border-bottom:1px solid #36404b;padding:13px 0}.entry:last-child{border:0}.entry button{padding:6px 10px;margin-right:8px}.badge{color:#ffce40;font-size:12px}.check{display:flex;gap:10px;align-items:center}.check input{width:auto}#status{min-height:25px;color:#80e6ae}code{overflow-wrap:anywhere}ol{padding-left:22px}li{margin:8px 0}
+</style></head><body>
+<header><strong>QUAD-<span style="color:#ffce40">Y</span> · 콘텐츠 등록 도우미</strong><a href="/content.html">콘텐츠 허브 보기 ↗</a></header>
+<main><h1>새 골프 콘텐츠 등록</h1><p>쇼츠·3분 레슨·골프 과학·실험·의류·용품을 한 번에 관리하세요.</p>
+<div class="panel"><strong>사용 방법</strong><p class="muted">① 입력 → ② 등록 목록에 추가 → ③ JSON 다운로드 → ④ GitHub에 업로드하면 홈페이지에 반영됩니다. 이 페이지의 편집 내용은 배포 전까지 이 브라우저에 임시 저장됩니다.</p></div>
+<form id="editor" class="panel">
+<input type="hidden" id="editing" value="">
+<label for="category">분류 *</label><select id="category"><option value="레슨">골프 레슨</option><option value="과학">골프 과학</option><option value="실험">실험·아이디어</option><option value="스타일">골프 스타일</option><option value="기어">골프 기어</option></select>
+<label for="format">콘텐츠 형식</label><select id="format"><option>쇼츠</option><option>3분 레슨</option><option>블로그</option><option>상품 추천</option><option>비교·실험</option></select>
+<label for="title">제목 *</label><input id="title" maxlength="120" required placeholder="예: 드라이버 슬라이스가 생기는 진짜 이유">
+<label for="summary">간단한 설명</label><textarea id="summary" maxlength="500" placeholder="어떤 문제를 해결하는 콘텐츠인가요?"></textarea>
+<label for="videoUrl">유튜브 영상 URL</label><input id="videoUrl" type="url" placeholder="https://www.youtube.com/watch?v=...">
+<label for="articleUrl">블로그·상세 글 URL</label><input id="articleUrl" type="url" placeholder="https://...">
+<label for="productUrl">관련 상품 URL</label><input id="productUrl" type="url" placeholder="https://...">
+<label class="check"><input id="affiliate" type="checkbox"> 광고·제휴 링크가 포함되어 있습니다</label>
+<div class="actions"><button type="submit">목록에 저장</button><button type="button" class="secondary" id="clear">입력 초기화</button></div>
+</form>
+<section class="panel"><h2>등록 예정 콘텐츠 <span id="count">0</span>개</h2><div id="entries"></div>
+<div class="actions"><button id="download">① content.json 다운로드</button><button id="copy" class="secondary">JSON 복사</button><button id="prompt" class="secondary">ChatGPT 등록 요청 복사</button></div><p id="status" role="status"></p></section>
+<section class="panel"><h2>홈페이지에 게시하는 방법</h2><ol><li>위 <strong>content.json 다운로드</strong>를 누릅니다.</li><li><a href="https://github.com/khy212im-tech/quad-y-golf-note" target="_blank" rel="noopener noreferrer">GitHub 저장소</a>에서 기존 <code>content.json</code>을 새 파일로 교체해 업로드하고 Commit 합니다.</li><li>Cloudflare 배포 후 <a href="/content.html">콘텐츠 허브</a>에서 확인합니다.</li></ol><p class="muted">또는 ‘ChatGPT 등록 요청 복사’를 눌러 이 대화에 붙여 넣으면, 연결된 GitHub 쓰기 권한을 사용해 내가 등록을 시도할 수 있습니다. 이 페이지 자체는 GitHub 로그인이나 쓰기 토큰을 보관하지 않으며, '목록에 저장'만으로 공개 게시되지 않습니다.</p></section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), fields=['category','format','title','summary','videoUrl','articleUrl','productUrl','affiliate'];
+const KEY='quady-content-draft-v1';let items=[];let initial=false;
+function safeUrl(value){if(!value)return true;try{return ['https:','http:'].includes(new URL(value).protocol)}catch{return false}}
+function normalize(x){return {category:String(x.category||'레슨'),format:String(x.format||'쇼츠'),title:String(x.title||''),summary:String(x.summary||''),videoUrl:String(x.videoUrl||''),articleUrl:String(x.articleUrl||''),productUrl:String(x.productUrl||''),affiliate:!!x.affiliate}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch{}}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;':'&quot;',"'":'&#39;'}[c]))}
+function render(){ $('count').textContent=items.length;const box=$('entries');box.replaceChildren();items.forEach((x,i)=>{const d=document.createElement('div');d.className='entry';const title=document.createElement('strong');title.textContent=x.title;const info=document.createElement('div');info.className='badge';info.textContent=x.category+' · '+x.format;const summary=document.createElement('p');summary.textContent=x.summary;const edit=document.createElement('button');edit.className='secondary';edit.textContent='수정';edit.onclick=()=>{fields.forEach(k=>$(k).type==='checkbox'?$(k).checked=x[k]:$(k).value=x[k]);$('editing').value=i;window.scrollTo({top:0,behavior:'smooth'})};const del=document.createElement('button');del.className='secondary';del.textContent='삭제';del.onclick=()=>{if(confirm('이 콘텐츠를 목록에서 삭제할까요?')){items.splice(i,1);persist();render()}};d.append(info,title,summary,edit,del);box.append(d)});if(!items.length)box.textContent='아직 등록 예정 콘텐츠가 없습니다.'}
+$('editor').onsubmit=e=>{e.preventDefault();const x={};fields.forEach(k=>x[k]=$(k).type==='checkbox'?$(k).checked:$(k).value.trim());if(!x.title){$('status').textContent='제목을 입력하세요.';return}if(['videoUrl','articleUrl','productUrl'].some(k=>!safeUrl(x[k]))){$('status').textContent='링크는 http 또는 https 주소만 입력할 수 있습니다.';return}const i=$('editing').value;if(i!=='')items[Number(i)]=x;else items.unshift(x);persist();render();$('editor').reset();$('editing').value='';$('status').textContent='목록에 저장했습니다. 아직 홈페이지에 공개되지는 않았습니다.'};
+$('clear').onclick=()=>{$('editor').reset();$('editing').value=''};
+function output(){return JSON.stringify({items},null,2)+'\n'}
+$('download').onclick=()=>{const blob=new Blob([output()],{type:'application/json;charset=utf-8'});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download='content.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);$('status').textContent='다운로드 완료. GitHub에 업로드하면 게시됩니다.'};
+async function copy(s){try{await navigator.clipboard.writeText(s);$('status').textContent='클립보드에 복사했습니다.'}catch{$('status').textContent='복사에 실패했습니다. 다운로드 기능을 이용하세요.'}}
+$('copy').onclick=()=>copy(output());
+$('prompt').onclick=()=>copy('Quad-Y GitHub 저장소 khy212im-tech/quad-y-golf-note 의 content.json을 다음 전체 JSON으로 교체해줘. 기존 페이지 디자인과 기능은 유지해줘.\n\n'+output());
+async function load(){try{const r=await fetch('/content.json',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();items=Array.isArray(data.items)?data.items.map(normalize):[];initial=true}catch{$('status').textContent='공개 콘텐츠를 불러오지 못했습니다. 임시 저장 목록을 확인하세요.'}try{const draft=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(draft)&&draft.length){if(!initial||confirm('이 브라우저에 임시 저장한 콘텐츠 '+draft.length+'개가 있습니다. 임시 저장 목록을 불러올까요?'))items=draft.map(normalize)}}catch{}render()}
+load();
+</script></body></html>
