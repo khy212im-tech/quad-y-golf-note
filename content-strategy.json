@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "site": "Quad-Y 골프노트",
+  "strategy": "실전 문제 해결형 레슨 → 관련 구매 가이드 → 사용자 제공 쿠팡 제휴 링크",
+  "publishing_policy": {
+    "mode": "draft_first",
+    "frequency": "매일 초안 1개, 검토 후 게시",
+    "quality_checks": [
+      "검색 의도가 분명한 단일 질문",
+      "기존 글과 중복하지 않는 사례와 연습법",
+      "공의 출발 방향/휘어짐 등 기술 주장 과장 금지",
+      "직접 사용하지 않은 제품을 사용 후기처럼 표현 금지",
+      "제품 구매는 선택 사항으로 명시",
+      "제휴 링크 사용 시 수수료 고지",
+      "기존 GA4 및 애드센스 코드 유지",
+      "게시 시 content.json과 sitemap.xml 동시 업데이트"
+    ],
+    "analytics": {
+      "ga4": "G-GQC4ZY6T8H",
+      "event": "affiliate_click",
+      "conversion_note": "링크 클릭은 실제 구매나 매출이 아님"
+    }
+  },
+  "backlog": [
+    {
+      "priority": 1,
+      "keyword": "드라이버 슬라이스 원인",
+      "status": "published",
+      "url": "/lessons/driver-slice-causes.html",
+      "gear": [
+        "/gear/impact-tape.html",
+        "/gear/alignment-stick.html"
+      ]
+    },
+    {
+      "priority": 2,
+      "keyword": "퍼팅 거리감 연습 방법",
+      "angle": "3퍼트 줄이는 1m·3m·6m 거리감 드릴",
+      "gear": [
+        "/gear/putting-mat.html",
+        "/gear/putting-mirror.html"
+      ],
+      "status": "planned"
+    },
+    {
+      "priority": 3,
+      "keyword": "골프 그립 잡는 법 왼손 엄지",
+      "angle": "뉴트럴 그립과 오른손 생명선 확인",
+      "gear": [
+        "/gear/grip-trainer.html",
+        "/gear/golf-practice-glove-guide.html"
+      ],
+      "status": "planned"
+    },
+    {
+      "priority": 4,
+      "keyword": "드라이버 정타 맞히는 법",
+      "angle": "힐·토 타점별 원인과 기록 방법",
+      "gear": [
+        "/gear/impact-tape.html",
+        "/gear/swing-phone-tripod.html"
+      ],
+      "status": "planned"
+    },
+    {
+      "priority": 5,
+      "keyword": "다운스윙 체중 이동 순서",
+      "angle": "압력 이동과 몸의 측면 이동 구분",
+      "gear": [
+        "/gear/weight-shift-board.html",
+        "/gear/swing-phone-tripod.html"
+      ],
+      "status": "planned"
+    },
+    {
+      "priority": 6,
+      "keyword": "골프 스윙 템포 3대1",
+      "angle": "템포와 리듬을 구분한 연습",
+      "gear": [
+        "/gear/swing-tempo-trainer.html"
+      ],
+      "status": "planned"
+    },
+    {
+      "priority": 7,
+      "keyword": "어프로치 뒤땅 원인",
+      "angle": "최저점·볼 위치·임팩트 체크",
+      "gear": [
+        "/gear/chipping-net.html"
+      ],
+      "status": "planned"
+    },
+    {
+      "priority": 8,
+      "keyword": "골프 거리측정기 레이저 GPS 차이",
+      "angle": "사용 환경별 장단점과 선택 기준",
+      "gear": [
+        "/gear/rangefinder.html"
+      ],
+      "status": "planned"
+    }
+  ]
+}
