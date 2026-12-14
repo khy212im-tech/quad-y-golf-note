@@ -680,8 +680,8 @@
                   버튼을 눌러 샘플 영상을 재생하거나, 우측 상단 <span class="text-[#ffce40] font-semibold">[유튜브 URL 연결 테스트]</span>에서 원하는 레슨 링크를 바로 연결해 보세요.
                 </p>
               </div>
-              <!-- Actual Iframe Container (Hidden until activated) -->
-              <iframe id="yt-iframe" class="hidden w-full h-full" src="" title="Quad-Y Golf Lesson Video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+              <!-- Featured Quad-Y YouTube lesson, loaded by default -->
+              <iframe id="yt-iframe" class="w-full h-full" src="https://www.youtube-nocookie.com/embed/zB0Ir72CJ9U?rel=0" loading="lazy" title="Quad-Y Golf Lesson Video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
             </div>
 
             <!-- Official YouTube Channel Banner -->
@@ -2498,8 +2498,8 @@
     }
 
     function loadSampleYoutube() {
-      embedYoutubeById('3L7b4N0F2wI');
-      showToast('데모 레슨 영상을 불러왔습니다.');
+      embedYoutubeById('zB0Ir72CJ9U');
+      showToast('Quad-Y 레슨 영상을 불러왔습니다.');
     }
 
     function resetYoutubePlayer() {
