@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "brand": "Quad-Y Golf Shopping",
+  "channel": "Naver Blog",
+  "status": "draft_pipeline_ready_publication_manual",
+  "cadence": "daily",
+  "mix": {
+    "apparel": 40,
+    "accessories": 40,
+    "equipment": 20
+  },
+  "cycle": [
+    "apparel",
+    "accessories",
+    "apparel",
+    "equipment",
+    "accessories",
+    "apparel",
+    "accessories",
+    "equipment",
+    "apparel",
+    "accessories"
+  ],
+  "weekly_rule": "10-day rotation ensures exact 40/40/20 ratio",
+  "content_types": [
+    "시즌별 구매 체크리스트",
+    "예산별 선택 기준",
+    "사용 상황별 비교",
+    "골프 라운딩 준비물",
+    "사이즈·소재·기능 가이드"
+  ],
+  "affiliate_policy": {
+    "provider": "Coupang Partners",
+    "links": "Only user-provided verified affiliate links or authenticated official API; never invent or convert URLs",
+    "disclosure": "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.",
+    "no_fabricated_experience": true,
+    "no_unverified_price": true
+  },
+  "output": {
+    "blog_title": true,
+    "meta_summary": true,
+    "body_korean": "1000-1800 chars target, unique for Naver",
+    "faq": true,
+    "hashtags": 5,
+    "clip_caption": true,
+    "quad_y_related_link": true,
+    "product_research_notes": true,
+    "affiliate_slots": true
+  },
+  "publishing": {
+    "naver": "manual review and post; no verified connector",
+    "quad_y": "GitHub deployment supported separately",
+    "duplicate_content": "Do not republish verbatim",
+    "review_required": true
+  },
+  "initial_topics": [
+    {
+      "category": "apparel",
+      "topic": "겨울 골프 바람막이 고르는 법: 방풍·신축성·레이어링"
+    },
+    {
+      "category": "accessories",
+      "topic": "골프 장갑 사이즈 선택과 계절별 소재 차이"
+    },
+    {
+      "category": "apparel",
+      "topic": "남성 골프 니트와 이너 조합: 겨울 라운딩 체크리스트"
+    },
+    {
+      "category": "equipment",
+      "topic": "레이저 거리측정기와 GPS 워치 비교"
+    },
+    {
+      "category": "accessories",
+      "topic": "골프공 2피스 3피스 차이와 90타 골퍼 선택법"
+    },
+    {
+      "category": "apparel",
+      "topic": "여름 골프 냉감 이너 선택법"
+    },
+    {
+      "category": "accessories",
+      "topic": "골프티 높이와 재질별 선택 기준"
+    },
+    {
+      "category": "equipment",
+      "topic": "퍼팅 매트 고를 때 확인할 5가지"
+    },
+    {
+      "category": "apparel",
+      "topic": "골프화 스파이크리스 vs 스파이크 비교"
+    },
+    {
+      "category": "accessories",
+      "topic": "골프 보스턴백 수납·소재 체크리스트"
+    }
+  ]
+}
