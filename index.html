@@ -644,42 +644,12 @@
             <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-white mt-1">오늘의 핵심 레슨</h2>
             <p class="text-[#9ca6b3] text-sm mt-1">유튜브 레슨 영상과 4단계 체크포인트로 스윙을 순서대로 점검합니다.</p>
           </div>
-          <button type="button" onclick="toggleYoutubeInput()" class="self-start sm:self-auto inline-flex items-center gap-1.5 bg-[#1b2028] hover:bg-[#242b36] border border-[#2a3039] hover:border-[#ffce40]/50 text-xs font-bold text-gray-200 px-4 py-2 rounded-full transition-all">
-            <span>🔗 유튜브 URL 연결 테스트</span>
-          </button>
-        </div>
-
-        <!-- Optional Collapsible YouTube URL Tester Bar -->
-        <div id="youtube-url-panel" class="hidden mb-6 p-4 rounded-2xl bg-[#14181e] border border-[#ffce40]/40">
-          <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
-            <label for="yt-url-input" class="text-xs font-bold text-[#ffce40] whitespace-nowrap">유튜브 링크 입력:</label>
-            <input id="yt-url-input" type="text" placeholder="예: https://www.youtube.com/watch?v=dQw4w9WgXcQ 또는 youtu.be/..." class="flex-1 bg-[#0b0d10] border border-[#2a3039] focus:border-[#ffce40] rounded-xl px-3.5 py-2 text-sm text-white outline-none" />
-            <div class="flex gap-2">
-              <button type="button" onclick="applyYoutubeUrl()" class="bg-[#ffce40] hover:bg-[#ffd866] text-[#14181e] font-extrabold text-xs px-4 py-2.5 rounded-xl transition-all">
-                영상 적용
-              </button>
-              <button type="button" onclick="resetYoutubePlayer()" class="bg-[#1b2028] hover:bg-[#262d38] text-gray-300 font-bold text-xs px-3.5 py-2.5 rounded-xl border border-[#2a3039]">
-                초기화
-              </button>
-            </div>
-          </div>
-          <p class="text-[11px] text-[#9ca6b3] mt-2">일반 유튜브 주소(watch?v=...) 또는 공유 주소(youtu.be/...)를 붙여넣으면 아래 플레이어에 즉시 임베드됩니다.</p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
           <!-- Responsive YouTube Video Embed / Demo Area -->
           <div class="lg:col-span-7 flex flex-col gap-3">
             <div id="video-wrapper" class="relative w-full aspect-video rounded-3xl border border-[#2a3039] bg-gradient-to-br from-[#232933] to-[#11151b] overflow-hidden shadow-xl flex items-center justify-center">
-              <!-- Default Interactive Demo Player Placeholder -->
-              <div id="video-placeholder" class="text-center p-6 max-w-md">
-                <button type="button" onclick="loadSampleYoutube()" class="w-16 h-16 rounded-full bg-[#ffce40] hover:bg-[#ffd966] text-[#14181e] flex items-center justify-center text-2xl font-black mx-auto mb-4 shadow-lg shadow-[#ffce40]/25 transition-transform hover:scale-105 active:scale-95" aria-label="데모 영상 재생">
-                  ▶
-                </button>
-                <div class="font-extrabold text-white tracking-wide text-base">YOUTUBE 3D LESSON PLAYER</div>
-                <p class="text-xs text-[#9ca6b3] mt-1.5 leading-relaxed">
-                  버튼을 눌러 샘플 영상을 재생하거나, 우측 상단 <span class="text-[#ffce40] font-semibold">[유튜브 URL 연결 테스트]</span>에서 원하는 레슨 링크를 바로 연결해 보세요.
-                </p>
-              </div>
               <!-- Featured Quad-Y YouTube lesson, loaded by default -->
               <iframe id="yt-iframe" class="w-full h-full" src="https://www.youtube-nocookie.com/embed/zB0Ir72CJ9U?rel=0" loading="lazy" title="Quad-Y Golf Lesson Video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
             </div>
@@ -2466,51 +2436,6 @@
     // ==========================================
     // 4. YOUTUBE VIDEO EMBED & LESSON STEPS
     // ==========================================
-    function toggleYoutubeInput() {
-      const panel = document.getElementById('youtube-url-panel');
-      panel.classList.toggle('hidden');
-    }
-
-    function extractYoutubeId(url) {
-      if (!url) return null;
-      const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
-      const match = url.trim().match(regExp);
-      return (match && match[2].length === 11) ? match[2] : null;
-    }
-
-    function embedYoutubeById(videoId) {
-      const placeholder = document.getElementById('video-placeholder');
-      const iframe = document.getElementById('yt-iframe');
-      iframe.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`;
-      placeholder.classList.add('hidden');
-      iframe.classList.remove('hidden');
-    }
-
-    function applyYoutubeUrl() {
-      const input = document.getElementById('yt-url-input').value;
-      const id = extractYoutubeId(input);
-      if (!id) {
-        showToast('올바른 유튜브 URL을 입력해 주세요.', 'error');
-        return;
-      }
-      embedYoutubeById(id);
-      showToast('유튜브 영상이 플레이어에 연결되었습니다.');
-    }
-
-    function loadSampleYoutube() {
-      embedYoutubeById('zB0Ir72CJ9U');
-      showToast('Quad-Y 레슨 영상을 불러왔습니다.');
-    }
-
-    function resetYoutubePlayer() {
-      const placeholder = document.getElementById('video-placeholder');
-      const iframe = document.getElementById('yt-iframe');
-      iframe.src = '';
-      iframe.classList.add('hidden');
-      placeholder.classList.remove('hidden');
-      document.getElementById('yt-url-input').value = '';
-    }
-
     function updateStepProgress() {
       const checks = document.querySelectorAll('#featured-steps input[type="checkbox"]');
       const checked = Array.from(checks).filter(c => c.checked).length;
