@@ -2,6 +2,116 @@
   "items": [
     {
       "category": "레슨",
+      "format": "3D 영상 · 1:04",
+      "title": "헤드업 교정, 머리보다 먼저 볼 엉덩이 기준선",
+      "summary": "다운스윙에서 골반이 공 쪽으로 밀리는지 옆모습으로 확인해 보세요. 복압을 유지하며 의자 뒤쪽 기준선을 활용하는 연습입니다.",
+      "videoUrl": "https://youtu.be/m1b9657jnik",
+      "articleUrl": "https://blog.naver.com/dydeh20/224524782806",
+      "productUrl": "",
+      "affiliate": false
+    },
+    {
+      "category": "레슨",
+      "format": "3D 영상 · 1:20",
+      "title": "그립 압력 5~6점, 오른손 힘은 언제 빼야 할까?",
+      "summary": "톱에서 갑자기 그립을 움켜쥐는 습관을 확인합니다. 오른손 엄지와 검지의 힘을 줄인 하프 스윙으로 차이를 느껴보세요.",
+      "videoUrl": "https://youtu.be/vLotR5mw68U",
+      "articleUrl": "https://blog.naver.com/dydeh20/224524782787",
+      "productUrl": "",
+      "affiliate": false
+    },
+    {
+      "category": "레슨",
+      "format": "3D 영상 · 1:17",
+      "title": "경사 어프로치, 네 가지 상황별 셋업과 겨냥법",
+      "summary": "오르막과 내리막에서는 탄도와 구름을, 공이 발보다 높거나 낮을 때는 출발 방향을 예상해 착지점을 정해 보세요.",
+      "videoUrl": "https://youtu.be/f2ZPgmUvDcs",
+      "articleUrl": "https://blog.naver.com/dydeh20/224524782763",
+      "productUrl": "",
+      "affiliate": false
+    },
+    {
+      "category": "레슨",
+      "format": "3D 영상 · 1:34",
+      "title": "아이언 디봇으로 읽는 7가지 스윙 단서",
+      "summary": "공이 놓였던 위치와 잔디가 파인 시작점을 비교합니다. 디봇의 방향과 깊이를 실제 구질과 함께 읽는 방법을 소개합니다.",
+      "videoUrl": "https://youtu.be/KYLITn3WNRo",
+      "articleUrl": "https://blog.naver.com/dydeh20/224524783195",
+      "productUrl": "",
+      "affiliate": false
+    },
+    {
+      "category": "레슨",
+      "format": "3D 영상 · 1:57",
+      "title": "골프 체중이동, 왼발은 언제 밟을까?",
+      "summary": "백스윙 톱 근처에서 양발의 압력이 바뀌는 순간을 살펴보고 아이언과 드라이버의 임팩트 차이를 비교합니다.",
+      "videoUrl": "https://youtu.be/D_LgSIvW-xQ",
+      "articleUrl": "https://blog.naver.com/dydeh20/224524783194",
+      "productUrl": "",
+      "affiliate": false
+    },
+    {
+      "category": "레슨",
+      "format": "3D 영상 · 2:22",
+      "title": "3퍼트 줄이기, 내 발끝으로 찾는 퍼팅 거리감",
+      "summary": "같은 템포로 백스트로크 크기를 세 단계로 나눠 오늘의 그린 빠르기를 확인하세요. 경사에 따른 가상 홀 설정도 함께 다룹니다.",
+      "videoUrl": "https://youtu.be/6dRJtwkcsuI",
+      "articleUrl": "https://blog.naver.com/dydeh20/224524783160",
+      "productUrl": "",
+      "affiliate": false
+    },
+    {
+      "category": "레슨",
+      "format": "3D 영상 · 2:38",
+      "title": "드라이버 훅 교정, 그립부터 피니시까지 7가지",
+      "summary": "처음부터 왼쪽으로 가는 공과 휘어지는 공을 구분해 보세요. 그립, 공 위치, 손목과 회전 순서로 점검합니다.",
+      "videoUrl": "https://youtu.be/s7BZ7MrzAzY",
+      "articleUrl": "https://blog.naver.com/dydeh20/224524783163",
+      "productUrl": "",
+      "affiliate": false
+    },
+    {
+      "category": "레슨",
+      "format": "3D 영상 · 0:50",
+      "title": "백스윙 스웨이 교정과 오른발 압력",
+      "summary": "골반이 옆으로 밀릴 때 오른발 안쪽 압력을 확인하고 스틱으로 회전 범위를 점검합니다.",
+      "videoUrl": "https://youtu.be/8DTlzjQbIGA",
+      "articleUrl": "https://blog.naver.com/dydeh20/224524673804",
+      "productUrl": "",
+      "affiliate": false
+    },
+    {
+      "category": "레슨",
+      "format": "3D 영상 · 1:04",
+      "title": "짧은 퍼팅이 빗나갈 때, 어깨 시소와 수건 드릴",
+      "summary": "임팩트에서 그립 압력이 갑자기 바뀌는지 확인하고 양쪽 겨드랑이에 수건을 끼워 스트로크를 연습합니다.",
+      "videoUrl": "https://youtu.be/2XDfsupTyZY",
+      "articleUrl": "https://blog.naver.com/dydeh20/224524684358",
+      "productUrl": "",
+      "affiliate": false
+    },
+    {
+      "category": "레슨",
+      "format": "3D 영상 · 0:57",
+      "title": "어깨와 골반의 꼬임, X-팩터 스트레치",
+      "summary": "전환할 때 어깨선과 골반선 사이의 각도가 어떻게 변하는지 위에서 본 3D 동작으로 비교합니다.",
+      "videoUrl": "https://youtu.be/ynUN-AZ3HNU",
+      "articleUrl": "https://blog.naver.com/dydeh20/224524684667",
+      "productUrl": "",
+      "affiliate": false
+    },
+    {
+      "category": "레슨",
+      "format": "3D 영상 · 0:55",
+      "title": "드라이버 비거리와 다운스윙 순서",
+      "summary": "골반, 몸통, 팔, 클럽이 최고 속도에 도달하는 순서를 살펴보고 왼발 스텝 드릴로 리듬을 익혀 보세요.",
+      "videoUrl": "https://youtu.be/bXlmjNz4sNc",
+      "articleUrl": "https://blog.naver.com/dydeh20/224524684874",
+      "productUrl": "",
+      "affiliate": false
+    },
+    {
+      "category": "레슨",
       "format": "실전 가이드",
       "title": "드라이버 슬라이스 원인 5가지: 오른쪽으로 휘는 공을 고치는 연습 순서",
       "summary": "공 출발 방향·페이스·경로·힐 타점·그립·정렬을 구분해 슬라이스를 진단하는 15분 연습 루틴. 관련 임팩트 테이프와 얼라이먼트 스틱 가이드 포함.",
