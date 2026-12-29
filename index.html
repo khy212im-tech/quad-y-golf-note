@@ -622,10 +622,10 @@
           <div>
             <div class="text-[#ffce40] text-xs font-extrabold tracking-widest">01 / SYMPTOM CLINIC</div>
             <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-white mt-1">지금 어떤 문제가 있나요?</h2>
-            <p class="text-[#9ca6b3] text-sm mt-1">증상 카드를 누르면 주요 원인과 3D 스윙 체크포인트, 교정 드릴을 바로 볼 수 있습니다.</p>
+            <p class="text-[#9ca6b3] text-sm mt-1">증상 카드를 누르면 추천 레슨 영상, 주요 원인과 3D 스윙 체크포인트, 교정 드릴을 바로 볼 수 있습니다.</p>
           </div>
           <span class="self-start sm:self-auto inline-flex items-center gap-1.5 rounded-full bg-[#ffce40]/15 text-[#ffce40] px-3.5 py-1.5 text-xs font-extrabold">
-            카드를 클릭해 상세 진단 보기
+            카드를 클릭해 영상과 상세 진단 보기
           </span>
         </div>
 
@@ -1581,6 +1581,12 @@
         </button>
       </div>
 
+      <!-- Symptom-specific video lessons (hidden for club guide modals) -->
+      <section id="modal-video-section" class="hidden mt-5 rounded-2xl bg-[#0b0d10] border border-[#ffce40]/35 p-4" aria-labelledby="modal-video-heading">
+        <h4 id="modal-video-heading" class="text-sm font-extrabold text-[#ffce40] mb-3">▶ 증상별 추천 레슨 영상</h4>
+        <div id="modal-video-list"></div>
+      </section>
+
       <div class="mt-6 space-y-5">
         <!-- Key Causes -->
         <div class="rounded-2xl bg-[#0b0d10] border border-[#2a3039] p-4">
@@ -1703,6 +1709,130 @@
       }
     ];
 
+    // Verified Quad-Y YouTube lessons, selected by symptom from content.json.
+    const SYMPTOM_VIDEO_LESSONS = {
+  "slice": [
+    {
+      "id": "zB0Ir72CJ9U",
+      "title": "드라이버 슬라이스 교정 7가지",
+      "url": "https://youtu.be/zB0Ir72CJ9U",
+      "format": "3D 영상 · 2:36"
+    },
+    {
+      "id": "g-sArRUQyZA",
+      "title": "엎어치기 고치는 법, 3D로 보면 바로 이해돼요",
+      "url": "https://www.youtube.com/shorts/g-sArRUQyZA",
+      "format": "쇼츠"
+    },
+    {
+      "id": "VsmATkrei7w",
+      "title": "슬라이스의 숨은 원인, 탑에서 손목 모양",
+      "url": "https://www.youtube.com/shorts/VsmATkrei7w",
+      "format": "쇼츠"
+    }
+  ],
+  "hook": [
+    {
+      "id": "s7BZ7MrzAzY",
+      "title": "드라이버 훅 교정, 그립부터 피니시까지 7가지",
+      "url": "https://youtu.be/s7BZ7MrzAzY",
+      "format": "3D 영상 · 2:38"
+    },
+    {
+      "id": "w3T1er6e_jg",
+      "title": "골반이 안 열린다면, 왼발바닥부터 보세요",
+      "url": "https://youtu.be/w3T1er6e_jg",
+      "format": "3D 영상 · 1:55"
+    },
+    {
+      "id": "vLotR5mw68U",
+      "title": "그립 압력 5~6점, 오른손 힘은 언제 빼야 할까?",
+      "url": "https://youtu.be/vLotR5mw68U",
+      "format": "3D 영상 · 1:21"
+    }
+  ],
+  "fat": [
+    {
+      "id": "PorwNKMCbMc",
+      "title": "아이언은 공 먼저, 땅은 나중｜다운블로 4단계",
+      "url": "https://www.youtube.com/shorts/PorwNKMCbMc",
+      "format": "쇼츠"
+    },
+    {
+      "id": "KYLITn3WNRo",
+      "title": "아이언 디봇으로 읽는 7가지 스윙 단서",
+      "url": "https://youtu.be/KYLITn3WNRo",
+      "format": "3D 영상 · 1:35"
+    },
+    {
+      "id": "1WBjIVaK77M",
+      "title": "20m 어프로치 뒤땅, 필드에서만 나는 이유",
+      "url": "https://youtu.be/1WBjIVaK77M",
+      "format": "3D 영상 · 0:53"
+    }
+  ],
+  "thin": [
+    {
+      "id": "m1b9657jnik",
+      "title": "헤드업 교정, 머리보다 먼저 볼 엉덩이 기준선",
+      "url": "https://youtu.be/m1b9657jnik",
+      "format": "3D 영상 · 1:05"
+    },
+    {
+      "id": "SP2IhelKlvc",
+      "title": "배치기 탈출은 왼쪽 엉덩이",
+      "url": "https://www.youtube.com/shorts/SP2IhelKlvc",
+      "format": "쇼츠"
+    },
+    {
+      "id": "PorwNKMCbMc",
+      "title": "아이언은 공 먼저, 땅은 나중｜다운블로 4단계",
+      "url": "https://www.youtube.com/shorts/PorwNKMCbMc",
+      "format": "쇼츠"
+    }
+  ],
+  "distance": [
+    {
+      "id": "UZJ5PQU5b64",
+      "title": "골프 스윙 템포, 빠르기가 아니라 비율 3:1",
+      "url": "https://youtu.be/UZJ5PQU5b64",
+      "format": "3D 영상 · 0:48"
+    },
+    {
+      "id": "oY29PYBZJY4",
+      "title": "웨지 거리는 힘 말고 백스윙 크기로",
+      "url": "https://www.youtube.com/shorts/oY29PYBZJY4",
+      "format": "쇼츠"
+    },
+    {
+      "id": "I5uI5bHkRHc",
+      "title": "숏아이언 방향이 들쭉날쭉하다면 3/4 스윙",
+      "url": "https://www.youtube.com/shorts/I5uI5bHkRHc",
+      "format": "쇼츠"
+    }
+  ],
+  "putter": [
+    {
+      "id": "6dRJtwkcsuI",
+      "title": "3퍼트 줄이기, 내 발끝으로 찾는 퍼팅 거리감",
+      "url": "https://youtu.be/6dRJtwkcsuI",
+      "format": "3D 영상 · 2:23"
+    },
+    {
+      "id": "2XDfsupTyZY",
+      "title": "짧은 퍼팅이 빗나갈 때, 어깨 시소와 수건 드릴",
+      "url": "https://youtu.be/2XDfsupTyZY",
+      "format": "3D 영상 · 1:04"
+    },
+    {
+      "id": "mQUXmMD3QzA",
+      "title": "퍼팅 스트로크, 손목보다 몸통과 어깨",
+      "url": "https://www.youtube.com/shorts/mQUXmMD3QzA",
+      "format": "쇼츠"
+    }
+  ]
+};
+
     const CLUBS_DATA = [
       {
         id: 'driver',
@@ -1795,7 +1925,7 @@
         <button type="button" onclick="openDetailModal('symptom', '${item.id}')" class="group text-left bg-[#14181e] hover:bg-[#191e26] border border-[#2a3039] hover:border-[#ffce40]/60 rounded-2xl p-5 sm:p-6 transition-all duration-200 hover:-translate-y-1 flex flex-col justify-between min-h-[145px]">
           <div class="flex items-center justify-between w-full">
             <span class="text-2xl sm:text-3xl">${item.emoji}</span>
-            <span class="text-[11px] font-bold text-[#9ca6b3] group-hover:text-[#ffce40] transition-colors">상세 보기 ↗</span>
+            <span class="text-[11px] font-bold text-[#9ca6b3] group-hover:text-[#ffce40] transition-colors">상세 · 영상 보기 ↗</span>
           </div>
           <div class="mt-4">
             <div class="text-lg font-black text-white group-hover:text-[#ffce40] transition-colors">${item.title}</div>
@@ -1821,6 +1951,66 @@
       `).join('');
     }
 
+    function renderSymptomVideos(type, id) {
+      const section = document.getElementById('modal-video-section');
+      const list = document.getElementById('modal-video-list');
+      list.replaceChildren();
+      const lessons = type === 'symptom' ? SYMPTOM_VIDEO_LESSONS[id] : null;
+      section.classList.toggle('hidden', !lessons || lessons.length === 0);
+      if (!lessons || lessons.length === 0) return;
+
+      lessons.forEach((lesson, index) => {
+        const link = document.createElement('a');
+        link.href = lesson.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.className = index === 0
+          ? 'group flex flex-row items-center gap-3 rounded-xl border border-[#38414e] bg-[#14181e] hover:border-[#ffce40] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ffce40] p-3 transition-colors'
+          : 'group flex items-center justify-between gap-3 rounded-xl bg-[#14181e] hover:bg-[#1b2028] border border-[#2a3039] hover:border-[#ffce40]/60 p-3 transition-colors mt-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ffce40]';
+        link.setAttribute('aria-label', lesson.title + ' — YouTube에서 영상 보기 (새 창)');
+
+        if (index === 0) {
+          const thumb = document.createElement('div');
+          thumb.className = 'relative overflow-hidden rounded-lg bg-[#232933] aspect-video w-24 sm:w-36 shrink-0 self-center';
+          const image = document.createElement('img');
+          image.src = 'https://i.ytimg.com/vi/' + lesson.id + '/hqdefault.jpg';
+          image.alt = '';
+          image.className = 'w-full h-full object-cover';
+          image.loading = 'lazy';
+          const play = document.createElement('span');
+          play.className = 'absolute inset-0 flex items-center justify-center text-white text-xl font-black bg-black/20';
+          play.textContent = '▶';
+          play.setAttribute('aria-hidden', 'true');
+          thumb.append(image, play);
+          link.appendChild(thumb);
+        }
+
+        const desc = document.createElement('div');
+        desc.className = 'min-w-0 flex-1 flex flex-col justify-center';
+        const meta = document.createElement('span');
+        meta.className = 'text-xs font-bold text-[#ffce40]';
+        meta.textContent = index === 0 ? '대표 교정 레슨 · ' + lesson.format : lesson.format;
+        const title = document.createElement('span');
+        title.className = 'mt-1 text-sm font-bold text-white leading-snug group-hover:text-[#ffce40] transition-colors';
+        title.textContent = lesson.title;
+        desc.append(meta, title);
+        if (index === 0) {
+          const action = document.createElement('span');
+          action.className = 'mt-2 text-xs font-extrabold text-[#50e696]';
+          action.textContent = 'YouTube에서 영상 보기 ↗';
+          desc.appendChild(action);
+        }
+        link.appendChild(desc);
+        if (index !== 0) {
+          const action = document.createElement('span');
+          action.className = 'shrink-0 text-xs font-extrabold text-[#50e696]';
+          action.textContent = '영상 보기 ↗';
+          link.appendChild(action);
+        }
+        list.appendChild(link);
+      });
+    }
+
     function openDetailModal(type, id) {
       const source = type === 'symptom' ? SYMPTOMS_DATA : CLUBS_DATA;
       const item = source.find(x => x.id === id);
@@ -1833,6 +2023,7 @@
       document.getElementById('modal-causes').innerHTML = item.causes.map(c => `<li>${c}</li>`).join('');
       document.getElementById('modal-checkpoint').textContent = item.checkpoint;
       document.getElementById('modal-drill').textContent = item.drill;
+      renderSymptomVideos(type, id);
 
       currentModalDrillText = `[${item.title}] ${item.drill}`;
       const addBtn = document.getElementById('modal-add-drill-btn');
@@ -1844,6 +2035,7 @@
       const modal = document.getElementById('detail-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      modal.firstElementChild.scrollTop = 0;
     }
 
     function closeDetailModal() {
