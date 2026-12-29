@@ -1386,6 +1386,8 @@
         </div>
       </div>
 
+      <a id="cm-yardage-link" href="/yardage/lakeside.html" class="hidden mt-4 w-full text-center bg-[#ffce40] hover:bg-[#ffd866] text-[#14181e] font-extrabold text-sm py-3 rounded-xl transition-all">⛳ 54홀 야디지북 &amp; 홀별 공략법 ↗</a>
+
       <!-- Interactive Evaluation & Round Score Form -->
       <form id="cm-eval-form" onsubmit="saveCourseEvaluation(event)" class="mt-6 pt-5 border-t border-[#2a3039] space-y-4">
         <div class="flex items-center justify-between">
@@ -3419,6 +3421,7 @@
               </div>
             </div>
 
+            ${c.id === 'lakeside' ? `<a href="/yardage/lakeside.html" class="mt-4 w-full flex items-center justify-center gap-2 bg-[#ffce40] hover:bg-[#ffd866] text-[#14181e] font-extrabold text-xs py-3 rounded-xl transition-all">⛳ 54홀 야디지북 &amp; 공략법 ↗</a>` : ''}
             <button type="button" onclick="openCourseModal('${c.id}')" class="mt-4 w-full bg-[#1b2028] hover:bg-[#ffce40] text-gray-200 hover:text-[#14181e] border border-[#2a3039] hover:border-[#ffce40] font-extrabold text-xs py-2.5 rounded-xl transition-all">
               상세 코스 공략 &amp; 내 평가 수정 ↗
             </button>
@@ -3432,6 +3435,8 @@
       if (!course) return;
 
       activeEditingCourseId = courseId;
+      document.getElementById('cm-yardage-link').classList.toggle('hidden', course.id !== 'lakeside');
+      document.getElementById('cm-yardage-link').classList.toggle('block', course.id === 'lakeside');
 
       document.getElementById('cm-region-badge').textContent = course.region;
       document.getElementById('cm-type-badge').textContent = course.holes;
